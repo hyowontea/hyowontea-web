@@ -27,6 +27,56 @@
   .ct{font-size:1rem;color:var(--ink-2);line-height:2.15;padding:clamp(26px,3vw,44px) 0;
     border-bottom:1px solid var(--line);letter-spacing:.01em}
 
+  /* =========================================================
+     본문 조판 — 집행부가 적은 표시대로 지면이 짜입니다
+     ========================================================= */
+  .ct::after{content:'';display:block;clear:both}
+  .ct p{margin-bottom:1.15em}
+  .ct p:last-child{margin-bottom:0}
+
+  .ct .hw-h3{font-family:var(--serif);font-size:clamp(1.12rem,1.5vw,1.4rem);font-weight:500;
+    color:var(--ink);letter-spacing:.06em;line-height:1.55;
+    margin:clamp(30px,3vw,48px) 0 14px;padding-top:6px}
+  .ct .hw-h4{font-family:var(--serif);font-size:1.02rem;font-weight:500;color:var(--jade);
+    letter-spacing:.06em;margin:26px 0 10px}
+  .ct .hw-h3:first-child,.ct .hw-h4:first-child{margin-top:0}
+
+  .ct hr{border:none;border-top:1px solid var(--line);margin:clamp(26px,3vw,44px) 0;clear:both}
+
+  .ct blockquote{border-left:2px solid var(--jade);padding:4px 0 4px 20px;
+    margin:clamp(22px,2.4vw,34px) 0;font-family:var(--serif);font-size:1.04rem;
+    color:var(--ink);line-height:2;letter-spacing:.03em}
+
+  /* 사진 · 영상 배치 */
+  .ct .hw-fig{margin:0 0 clamp(18px,2vw,26px)}
+  .ct .hw-fig img,.ct .hw-fig video{width:100%;display:block;filter:saturate(.85)}
+  .ct .hw-fig figcaption{font-size:.78rem;color:var(--sumi);line-height:1.75;
+    margin-top:9px;letter-spacing:.04em;padding-left:2px}
+  .ct .hw-fig-full{width:100%;margin:clamp(26px,3vw,40px) 0;clear:both}
+  .ct .hw-fig-center{width:min(74%,560px);margin:clamp(26px,3vw,40px) auto;clear:both}
+  .ct .hw-fig-left{float:left;width:min(46%,340px);margin:6px clamp(20px,2.4vw,32px) 16px 0}
+  .ct .hw-fig-right{float:right;width:min(46%,340px);margin:6px 0 16px clamp(20px,2.4vw,32px)}
+
+  /* 신문식 단 나누기 */
+  .ct .hw-cols{margin:clamp(22px,2.4vw,34px) 0;clear:both;
+    column-gap:clamp(24px,3vw,46px);column-rule:1px solid var(--line)}
+  .ct .hw-cols.cols2{column-count:2}
+  .ct .hw-cols.cols3{column-count:3}
+  .ct .hw-cols p,.ct .hw-cols blockquote,.ct .hw-cols .hw-fig{
+    break-inside:avoid;-webkit-column-break-inside:avoid}
+  .ct .hw-cols .hw-fig{float:none !important;width:100% !important;margin:0 0 14px !important}
+  .ct .hw-cols p{font-size:.95rem;line-height:2.02}
+
+  /* 머리글 · 상자 */
+  .ct .hw-lead{clear:both;margin:0 0 clamp(24px,2.6vw,36px)}
+  .ct .hw-lead p{font-family:var(--serif);font-size:clamp(1.05rem,1.35vw,1.26rem);
+    color:var(--ink);line-height:1.95;letter-spacing:.04em}
+  .ct .hw-boxed{clear:both;background:var(--cream-2);border:1px solid var(--line);
+    border-left:2px solid var(--jade);padding:clamp(18px,2vw,26px);
+    margin:clamp(24px,2.6vw,36px) 0}
+  .ct .hw-boxed p{font-size:.92rem;line-height:1.95;margin-bottom:.8em}
+  .ct .hw-boxed p:last-child{margin-bottom:0}
+
   .issuebox{display:flex;gap:16px;align-items:flex-start;background:var(--cream-2);
     border:1px solid var(--line);border-left:2px solid var(--jade);
     padding:clamp(16px,1.8vw,22px);margin-top:clamp(22px,2.4vw,34px)}
@@ -76,21 +126,24 @@
     padding:13px 28px;font-family:inherit;font-size:.82rem;letter-spacing:.16em;
     cursor:pointer;transition:all .25s}
   .cform button:hover{background:transparent;color:var(--jade)}
-  /* ★ 기존 background:var(--fog-2) 는 어두운 바탕 + 어두운 글자로 안 보였습니다 */
   .cform button:disabled{background:var(--cream-3);border-color:var(--line-2);
     color:#7d7a6d;cursor:not-allowed}
 
   .msg{color:var(--sumi);font-size:.86rem}
 
+  /* 화면에는 안 보이지만 스크린리더는 읽는 라벨 */
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
   @media(max-width:768px){
     .cform .r2{grid-template-columns:1fr;gap:0}
     .navbtns{flex-direction:column}
     .navbtns a:last-child,.navbtns span:last-child{text-align:left}
+    /* 좁은 화면에서는 단과 사진 띄우기를 풀어 한 줄로 읽히게 합니다 */
+    .ct .hw-cols.cols2,.ct .hw-cols.cols3{column-count:1;column-rule:none}
+    .ct .hw-fig-left,.ct .hw-fig-right,.ct .hw-fig-center{
+      float:none;width:100%;margin:20px 0}
   }
-    /* ★ B-9 : .sr-only 가 정의돼 있지 않았고 hidden 때문에
-     스크린리더도 읽지 못해 for 연결이 무의미했습니다. */
-  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
-    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 </head>
 <body data-page="journal">
@@ -112,14 +165,14 @@
 
       <form class="cform" onsubmit="addComment(event)">
         <div class="r2">
-          <label class="sr-only" for="cnick" >닉네임</label>
+          <label class="sr-only" for="cnick">닉네임</label>
           <input id="cnick" maxlength="20" placeholder="닉네임 (미입력 시 익명)" autocomplete="nickname">
-          <label class="sr-only" for="cpw" >삭제용 비밀번호</label>
+          <label class="sr-only" for="cpw">삭제용 비밀번호</label>
           <input id="cpw" type="password" maxlength="30" minlength="4" required
                  autocomplete="new-password" placeholder="삭제용 비밀번호 (4자 이상) *">
         </div>
         <div class="hint">비밀번호는 <b>본인 댓글을 직접 지울 때</b> 쓰입니다. 분실 시 집행부에 요청해 주세요.</div>
-        <label class="sr-only" for="ctext" >댓글 내용</label>
+        <label class="sr-only" for="ctext">댓글 내용</label>
         <textarea id="ctext" rows="3" required placeholder="따뜻한 말 한마디를 남겨주세요."></textarea>
         <button type="submit" id="cbtn">댓글 등록</button>
       </form>
@@ -142,17 +195,12 @@ const KIND = { story:'이야기', news:'소식', article:'기고', essay:'수필
 const MSG  = t => `<p class="msg">${E(t)}</p>`;
 
 /* =========================================================
-   본문 조회 — 뷰 우선, 없으면 원본 테이블
-   ★ B1 수정 : 뷰 쿼리가 '성공했지만 결과가 없을 때' 그대로 null 을 돌려주어
-     아래 폴백 쿼리가 절대 실행되지 않았습니다.
-     이제 '데이터가 있을 때만' 반환합니다.
+   본문 조회 — 공개 뷰를 먼저 보고, 없으면 원본 테이블
    ========================================================= */
 async function fetchPost(id){
-  /* 1차 : 공개 뷰 */
   const v = await HW.sb.from('journal_public').select('*').eq('id', id).maybeSingle();
-  if(!v.error && v.data) return v.data;          /* ← 핵심 수정 */
+  if(!v.error && v.data) return v.data;
 
-  /* 2차 : 원본 테이블 + 조인 */
   const r = await HW.sb.from('journal_posts')
         .select('*, journal_series(name), journal_issues(issue_no,title,cover_url,editor_note)')
         .eq('id', id).eq('status','published').maybeSingle();
@@ -167,7 +215,7 @@ async function fetchPost(id){
   return d;
 }
 
-/* 이전·다음 글 목록 — 위와 같은 이유로 '빈 결과'도 폴백합니다 */
+/* 이전·다음 글 목록 */
 async function fetchList(){
   const v = await HW.sb.from('journal_public').select('id,title,published_at,created_at');
   let rows = (!v.error && v.data && v.data.length) ? v.data : null;
@@ -183,7 +231,9 @@ async function fetchList(){
 }
 
 /* =========================================================
-   렌더
+   그리기
+   본문은 HW.layoutHtml 이 조판 표시를 해석해 지면으로 만듭니다.
+   표시가 없는 예전 글은 그대로 문단 글로 나옵니다.
    ========================================================= */
 (async () => {
   if(!PID){ HW.qs('#post').innerHTML = MSG('잘못된 접근입니다.'); return; }
@@ -219,7 +269,7 @@ async function fetchList(){
       <span>조회 ${E(p.views||0)}</span>
     </div>
     ${p.image_url?`<img class="hero" src="${A(p.image_url)}" alt="${A(p.title)}" onerror="this.remove()">`:''}
-    <div class="ct">${HW.nl2br(p.body||'')}</div>
+    <div class="ct">${HW.layoutHtml(p.body || '')}</div>
     ${issueBox}`;
 
   /* 조회수는 실패해도 본문에 영향을 주지 않습니다 */
@@ -267,7 +317,7 @@ async function loadComments(){
   }
 
   HW.qs('#clist').innerHTML = rows.map(c=>{
-    /* ★ 뷰에 has_pw 컬럼이 없으면 undefined → 삭제 버튼이 전부 사라지던 문제 보정 */
+    /* 뷰에 has_pw 가 없으면 삭제 버튼을 살려 둡니다 */
     const canDel = (c.has_pw === undefined) ? true : !!c.has_pw;
     return `<div class="cbox">
       <div class="top">
@@ -292,10 +342,10 @@ HW.qs('#clist').addEventListener('click', async e => {
   b.disabled = true;
   try{
     HW.okMsg(await HW.api.deleteComment(b.dataset.id, pw));
-    loadComments();                     /* 성공 : 목록을 다시 그립니다 */
+    loadComments();
   }catch(err){
     HW.errMsg(err);
-    b.disabled = false;                 /* ★ 실패 시 버튼 복원 */
+    b.disabled = false;
   }
 });
 

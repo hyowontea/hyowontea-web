@@ -10,21 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/common.css">
 <style>
-  /* =========================================================
-     차 도감  v3
-     v3 변경점
-     ★ A-3 : common.css 의 '레거시 폭 해제' 규칙이 .grid 의 margin 을 0 으로
-             지우고 padding:var(--pad) 를 넣습니다. 그런데 .grid 의 배경이
-             선색(--line)이라 데스크탑에서 좌우에 최대 190px 베이지 띠가
-             그대로 드러났습니다. #arcgrid 만 예외 처리돼 있어 두 그리드가
-             서로 다르게 보이던 문제까지 함께 잡습니다.
-     ★ B-1 : body main .grid{...!important} 가 모바일 미디어쿼리를 덮어
-             휴대폰에서 2열이 1열로 떨어지던 문제 수정
-     ★ B-8 : CSS 선택자 조립 제거 (카테고리명에 따옴표가 있으면 필터 먹통)
-     ★ B-9 : .sr-only 정의 + hidden 제거
-     ========================================================= */
-
-  /* ★ B-9 : 화면에는 안 보이지만 스크린리더는 읽는 라벨 */
+  /* 화면에는 안 보이지만 스크린리더는 읽는 라벨 */
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
     overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
@@ -69,14 +55,11 @@
   .cntinfo{margin-left:auto;font-size:.72rem;letter-spacing:.16em;color:var(--sumi)}
 
   /* ---------- 카드 ---------- */
-  /* ★ 카드 뒤 짙은 아이보리 판 제거 — 바탕색과 통일합니다 */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));
     gap:1px;background:transparent;border:none;
     margin:clamp(22px,2.6vw,40px) var(--pad) 0}
 
-  /* ★★ A-3 핵심 : common.css 의 레거시 폭 규칙을 되돌립니다 ★★
-     #grid 는 <main> 직계라 common.css 의 예외(.arcbox .grid)에 걸리지 않아
-     padding 이 들어가면서 좌우에 베이지 띠가 생겼습니다. */
+  /* common.css 의 공통 폭 규칙이 좌우에 베이지 띠를 만들지 않도록 되돌립니다 */
   body main > .grid{
     padding-left:0 !important;
     padding-right:0 !important;
@@ -123,6 +106,22 @@
   .arcbox.open{display:block}
   .arcbox > p{font-size:.84rem;color:var(--sumi);letter-spacing:.04em;padding:20px 0 0}
 
+  /* ---------- 다 마신 차로 바로 내려가는 떠 있는 버튼 ----------
+     기록이 하나도 없거나, 이미 그 자리가 화면에 보이면 숨습니다 */
+  .fab{position:fixed;right:clamp(14px,2.2vw,28px);bottom:clamp(14px,2.2vw,28px);z-index:300;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 15px;border-radius:0;cursor:pointer;font-family:inherit;
+    background:var(--jade);color:var(--ivory);border:1px solid var(--jade);
+    font-size:.73rem;letter-spacing:.12em;line-height:1;
+    box-shadow:0 10px 26px rgba(22,37,30,.26);
+    visibility:hidden;opacity:0;pointer-events:none;transform:translateY(10px);
+    transition:opacity .25s,transform .25s,visibility .25s,background .22s}
+  .fab.show{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0)}
+  .fab:hover{background:var(--jade-d);border-color:var(--jade-d)}
+  .fab:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .fab i{font-style:normal;font-size:.86rem;line-height:1}
+  .fab b{font-weight:500;color:var(--gold)}
+
   /* ---------- 모달 ---------- */
   .ov{position:fixed;inset:0;background:rgba(22,37,30,.72);backdrop-filter:blur(3px);z-index:1000;
     display:flex;justify-content:center;align-items:center;padding:20px;
@@ -149,7 +148,7 @@
     font-weight:400;margin-bottom:6px}
   .spec span{font-family:var(--serif);font-size:.98rem;color:var(--jade);letter-spacing:.04em}
 
-  /* common.css 호환 보정 — 크림 배경 모달 안의 뱃지 */
+  /* 크림 배경 모달 안의 뱃지는 먹색 계열로 유지합니다 */
   body .mbox .bd{border-color:var(--line-2) !important;color:var(--sumi) !important;
     background:transparent !important}
   body .mbox .bd.op{border-color:var(--jade) !important;color:var(--jade) !important}
@@ -157,7 +156,6 @@
 
   @media(max-width:768px){
     .phead .vert{display:none}
-    /* ★ B-1 : common.css 의 body main .grid !important 를 이겨야 합니다 */
     body main > .grid{
       grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important;
       margin-left:0 !important;margin-right:0 !important;
@@ -171,9 +169,10 @@
     .tname{font-size:1rem}
     .cntinfo{margin-left:0}
     .fb{padding:9px 14px;font-size:.72rem}
+    .fab{padding:9px 12px;font-size:.68rem;gap:6px}
   }
   @media (prefers-reduced-motion:reduce){
-    .ov,.mbox,.tcard{transition:none}
+    .ov,.mbox,.tcard,.fab{transition:none}
   }
 </style>
 </head>
@@ -196,7 +195,6 @@
   <div class="filters">
     <div class="fbtns" id="fbtns"></div>
     <div class="frow">
-      <!-- ★ B-9 : hidden 을 빼야 라벨이 실제로 읽힙니다 -->
       <label class="sr-only" for="srch">차 이름 · 산지 검색</label>
       <input class="srch" id="srch" placeholder="차 이름 · 산지 검색" autocomplete="off">
       <label class="ckl"><input type="checkbox" id="onlyopen"><span>개봉한 차만 보기</span></label>
@@ -208,7 +206,7 @@
     <p class="msg">불러오는 중…</p>
   </div>
 
-  <div class="arcwrap">
+  <div class="arcwrap" id="arcwrap">
     <button type="button" class="arcbtn" id="arcbtn" aria-expanded="false" aria-controls="arcbox">
       <span id="arctxt">다 마신 차 기록 (0)</span><i id="arcar" aria-hidden="true">＋</i>
     </button>
@@ -218,6 +216,11 @@
     </div>
   </div>
 </main>
+
+<!-- 다 마신 차로 바로 내려가는 버튼 -->
+<button type="button" class="fab" id="fab" aria-label="다 마신 차 기록으로 이동">
+  <i aria-hidden="true">↓</i><span>다 마신 차</span><b id="fabn">0</b>
+</button>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="m-name">
   <div class="mbox">
@@ -259,10 +262,8 @@ let TEAS = [], pick = null, ex = new Set();
 
 /* =========================================================
    2. 카테고리 버튼
-   ★ B-8 수정 : 기존에는 `.fb[data-cat="${keepCat}"]` 처럼 선택자를
-     문자열로 조립했습니다. 카테고리명에 따옴표(")나 대괄호가 섞이면
-     querySelector 가 예외를 던져 tog() 가 통째로 멈추고
-     필터 전체가 먹통이 되었습니다. 선택자를 쓰지 않습니다.
+   선택자 문자열을 조립하지 않습니다. 카테고리 이름에 따옴표나
+   대괄호가 섞여 있어도 필터가 멈추지 않도록 하기 위해서입니다.
    ========================================================= */
 function buildBtns(keepCat){
   const live = new Set();
@@ -291,6 +292,7 @@ function buildBtns(keepCat){
   }
 }
 
+/* 한 번 누르면 선택 · 두 번이면 제외 · 세 번이면 해제 */
 function tog(c){
   if (c === '전체')        { pick = null; ex.clear(); }
   else if (pick === c)     { pick = null; ex.add(c); }
@@ -306,7 +308,7 @@ HW.qs('#fbtns').addEventListener('click', e => {
 });
 
 /* =========================================================
-   3. 필터 적용 (검색은 디바운스)
+   3. 필터 적용 (검색은 잠깐 기다렸다 반영)
    ========================================================= */
 function hasBase(names){ return names.some(n => BASE.includes(n)); }
 
@@ -344,6 +346,9 @@ function apply(){
   HW.qs('#arcgrid').innerHTML = arch.length
     ? arch.map(c => card(c, true)).join('')
     : MSG('기록이 없습니다.');
+
+  ARCH_N = arch.length;
+  syncFab();
 }
 
 let tmr = null;
@@ -384,7 +389,7 @@ function card(t, isArc){
 });
 
 /* =========================================================
-   5. 모달 — 포커스 트랩 · 포커스 복귀
+   5. 모달 — 포커스 가둠 · 닫을 때 원래 자리로 복귀
    ========================================================= */
 const OV = HW.qs('#ov');
 let lastFocus = null;
@@ -441,14 +446,47 @@ document.addEventListener('keydown', e => {
 });
 
 /* =========================================================
-   6. 다 마신 차 토글
+   6. 다 마신 차 펼치기 · 접기
    ========================================================= */
-HW.qs('#arcbtn').addEventListener('click', () => {
-  const b    = HW.qs('#arcbox');
-  const open = b.classList.toggle('open');
+function setArc(open){
+  const b = HW.qs('#arcbox');
+  b.classList.toggle('open', open);
   HW.qs('#arcar').textContent = open ? '－' : '＋';
   HW.qs('#arcbtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  syncFab();
+}
+
+HW.qs('#arcbtn').addEventListener('click', () => {
+  setArc(!HW.qs('#arcbox').classList.contains('open'));
 });
+
+/* =========================================================
+   7. 떠 있는 바로가기 버튼
+   · 기록이 0종이면 숨깁니다
+   · 이미 펼쳐 두었거나 그 자리가 화면에 보이면 숨깁니다
+   ========================================================= */
+const FAB = HW.qs('#fab');
+let ARCH_N = 0;
+
+function syncFab(){
+  HW.qs('#fabn').textContent = ARCH_N;
+
+  const open = HW.qs('#arcbox').classList.contains('open');
+  const box  = HW.qs('#arcwrap');
+  const near = box ? box.getBoundingClientRect().top < window.innerHeight - 80 : true;
+
+  FAB.classList.toggle('show', ARCH_N > 0 && !open && !near);
+}
+
+FAB.addEventListener('click', () => {
+  setArc(true);
+  HW.qs('#arcbtn').scrollIntoView({ behavior:'smooth', block:'start' });
+  setTimeout(() => HW.qs('#arcbtn').focus({ preventScroll:true }), 400);
+});
+
+window.addEventListener('scroll', syncFab, { passive:true });
+window.addEventListener('resize', syncFab);
+syncFab();
 </script>
 </body>
 </html>

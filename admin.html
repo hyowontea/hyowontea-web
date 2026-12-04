@@ -12,22 +12,8 @@
 <style>
   /* =========================================================
      집행부 화면 — 메인과 같은 한지·먹 톤
-     v3.3  (떠다니는 버튼 제거판)
-     ---------------------------------------------------------
-     v2   : 보조 글자 명암비 보정 + 포커스 표시
-     v2.1 : 상단바 글자 안 보임(A-1) 수정
-            common.css 의 어두운 면 토큰 블록에 #dash .ad-top 이 포함되어
-            .ad-top 안에서 --ink 가 아이보리로 바뀝니다. 그 결과
-            background:var(--ink)/color:var(--paper) 조합이 1.1:1 이 되어
-            로고·사이트 보기·로그아웃이 전부 사라졌습니다.
-            → --jade-d / --ivory 고정값으로 교체
-     v3   : 모바일 서랍 도입 (햄버거)
-     v3.1 : 상단바 찌그러짐 방지 — 햄버거가 화면 밖으로 밀리던 문제
-     v3.2 : 좁은 화면에서 서랍이 왼쪽에 잘려 안 보이던 문제 해결
-            · 옛 .ad-side{position:static} 규칙을 뒤에서 !important 로 무력화
-            · #side 를 <body> 직계로 물리적으로 이동 → 조상 제약 제거
-            · 열림 표시를 #dash 가 아니라 <html> 에
-     v3.3 : ★ 떠다니는 보조 버튼(.ad-fab) 완전 제거
+     · 넓은 화면 : 왼쪽 고정 메뉴 + 오른쪽 내용
+     · 좁은 화면 : 햄버거를 누르면 왼쪽에서 서랍이 나옵니다
      ========================================================= */
   body{background:var(--paper-2)}
 
@@ -41,6 +27,8 @@
     background:var(--ink);margin:20px auto 26px}
   #login-box .acc{font-size:.76rem;color:var(--sumi);margin-bottom:18px;letter-spacing:.04em}
   #login-box .field{margin-bottom:14px;text-align:left}
+  #login-box .lockinfo{font-size:.74rem;color:var(--sumi);line-height:1.85;margin-top:16px}
+  #login-box .lockinfo b{color:var(--ink)}
   #login-box .back{display:inline-block;margin-top:20px;font-size:.78rem;
     color:var(--sumi);text-decoration:none;letter-spacing:.08em;
     border-bottom:1px solid var(--line-2);padding-bottom:2px}
@@ -49,22 +37,19 @@
   #dash{display:none}
 
   /* =========================================================
-     상단바  (v3.1 : 찌그러짐 방지)
-     ★ 왼쪽 묶음은 '줄어들어도 되는 쪽', 햄버거는 '절대 안 줄어드는 쪽'
-       으로 분리합니다. 예전에는 로고까지 flex:none 이라 공간이 모자라면
-       묶음 전체가 밀려 햄버거가 화면 밖으로 나갔습니다.
+     상단바
+     왼쪽 묶음은 공간이 모자라면 줄어들고,
+     햄버거와 오른쪽 버튼은 절대 줄어들지 않습니다.
      ========================================================= */
   #dash .ad-top{
-    background:var(--jade-d);            /* 고정 : 먹녹 짙은 면 */
-    color:var(--ivory);                  /* 고정 : 아이보리 */
+    background:var(--jade-d);
+    color:var(--ivory);
     border-bottom:1px solid rgba(233,228,214,.14);
     padding:12px clamp(12px,2.4vw,26px);
     display:flex;justify-content:space-between;align-items:center;
     gap:10px;flex-wrap:nowrap;min-width:0;
     position:sticky;top:0;z-index:120;
   }
-
-  /* 왼쪽 : 햄버거 + 로고 + 현재 메뉴 — 이 묶음이 '줄어드는 쪽' */
   #dash .ad-top-l{
     display:flex;align-items:center;gap:10px;
     flex:1 1 auto;min-width:0;overflow:hidden;
@@ -79,7 +64,6 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #dash .ad-cur{display:none}
 
-  /* 오른쪽 : 버튼 두 개 */
   #dash .ad-top-r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
   #dash .ad-top-r a,
   #dash .ad-top-r button{
@@ -97,7 +81,6 @@
   #dash .ad-top-r button:focus-visible,
   #dash .ad-burger:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
 
-  /* ★ 햄버거 — 절대 줄어들지 않고 절대 잘리지 않습니다 */
   #dash .ad-burger{
     display:none;flex-direction:column;justify-content:space-between;
     width:26px;height:16px;flex:0 0 26px;padding:0;margin:0;
@@ -115,8 +98,7 @@
     font-weight:600;margin:16px 18px 7px;text-transform:uppercase}
   .ad-side h6:first-child{margin-top:4px}
 
-  /* ★ v3.1 : × 버튼(.ad-side-x)을 이 규칙에서 제외합니다.
-     예전에는 width:100% + padding:9px 18px 가 × 에도 걸려 길쭉해졌습니다. */
+  /* 서랍 머리의 × 버튼은 아래 규칙에서 제외합니다 */
   .ad-side button:not(.ad-side-x){display:block;width:100%;text-align:left;background:none;
     border:none;border-left:1px solid transparent;padding:9px 18px;font-size:.86rem;
     font-weight:500;letter-spacing:.03em;color:var(--ink-2);cursor:pointer;
@@ -194,18 +176,89 @@
   table.vt .hi{font-size:.74rem;color:var(--sumi);margin-top:3px;line-height:1.7}
   table.vt .hi.key{color:var(--muted-2)}
 
-    /* ---------- 캘린더 ---------- */
-  /* ★ 왼쪽 : 달력 + 그 날의 일정 (세로로 연달아) · 오른쪽 : 쓰기 */
+  /* ---------- 차 도감 고르기 줄 ---------- */
+  .tfbar{display:flex;flex-direction:column;gap:10px;margin:0 0 18px}
+  .tfrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .tfl{font-size:.62rem;letter-spacing:.22em;color:var(--sumi);
+    flex:0 0 54px;margin-right:2px}
+  .tfb{padding:7px 13px;border:1px solid var(--line-2);background:transparent;
+    border-radius:0;cursor:pointer;font-family:inherit;font-size:.74rem;
+    letter-spacing:.06em;color:var(--sumi);transition:all .2s}
+  .tfb:hover{border-color:var(--ink);color:var(--ink)}
+  .tfb.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .tfb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .tfq{flex:1;min-width:150px;max-width:250px;padding:8px 11px;
+    border:1px solid var(--line-2);background:var(--paper);border-radius:0;
+    font-family:inherit;font-size:.82rem;color:var(--ink);outline:none}
+  .tfq:focus{border-color:var(--ink)}
+  .tfn{margin-left:auto;font-size:.72rem;letter-spacing:.1em;color:var(--sumi);white-space:nowrap}
+
+  /* =========================================================
+     신문식 조판 도구줄 · 미리보기
+     본문에 표시를 적으면 사진 위치와 단 나누기가 정해집니다.
+     ========================================================= */
+  .laybar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;align-items:center}
+  .layb{display:inline-flex;align-items:center;gap:5px;
+    padding:6px 11px;border:1px solid var(--line-2);background:transparent;
+    border-radius:0;cursor:pointer;font-family:inherit;font-size:.72rem;
+    letter-spacing:.04em;color:var(--sumi);transition:all .18s;white-space:nowrap}
+  .layb:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .layb.on{background:var(--jade);color:var(--paper);border-color:var(--jade)}
+  .layb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .laysep{width:1px;height:18px;background:var(--line-2);margin:0 4px}
+
+  .layhelp{display:none;background:var(--paper);border:1px solid var(--line);
+    padding:16px 18px;margin-bottom:10px;font-size:.78rem;line-height:2;color:var(--ink-2)}
+  .layhelp.on{display:block}
+  .layhelp code{background:var(--paper-3);padding:1px 6px;font-size:.76rem;
+    font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+  .layhelp b{color:var(--ink)}
+
+  .layprev{display:none;border:1px solid var(--line);border-top:2px solid var(--jade);
+    background:var(--paper);padding:22px 24px;margin-top:10px;
+    max-height:520px;overflow:auto}
+  .layprev.on{display:block}
+  .layprev::before{content:'미리보기';display:block;font-size:.62rem;
+    letter-spacing:.24em;color:var(--sumi);margin-bottom:16px}
+  .layprev::after{content:'';display:block;clear:both}
+
+  /* 미리보기 안쪽 — 실제 지면과 같은 규칙 */
+  .layprev p{font-size:.94rem;color:var(--ink-2);line-height:2.1;margin-bottom:1.1em}
+  .layprev .hw-h3{font-family:var(--serif);font-size:1.18rem;font-weight:600;
+    color:var(--ink);letter-spacing:.05em;margin:26px 0 12px}
+  .layprev .hw-h4{font-family:var(--serif);font-size:1rem;font-weight:600;
+    color:var(--jade);letter-spacing:.05em;margin:20px 0 8px}
+  .layprev hr{border:none;border-top:1px solid var(--line);margin:24px 0;clear:both}
+  .layprev blockquote{border-left:2px solid var(--jade);padding:3px 0 3px 18px;
+    margin:20px 0;font-family:var(--serif);font-size:1rem;color:var(--ink);line-height:1.95}
+  .layprev .hw-fig{margin:0 0 18px}
+  .layprev .hw-fig img,.layprev .hw-fig video{width:100%;display:block}
+  .layprev .hw-fig figcaption{font-size:.74rem;color:var(--sumi);margin-top:7px;line-height:1.7}
+  .layprev .hw-fig-full{width:100%;margin:22px 0;clear:both}
+  .layprev .hw-fig-center{width:min(74%,420px);margin:22px auto;clear:both}
+  .layprev .hw-fig-left{float:left;width:min(46%,260px);margin:4px 22px 14px 0}
+  .layprev .hw-fig-right{float:right;width:min(46%,260px);margin:4px 0 14px 22px}
+  .layprev .hw-cols{margin:20px 0;clear:both;column-gap:28px;
+    column-rule:1px solid var(--line)}
+  .layprev .hw-cols.cols2{column-count:2}
+  .layprev .hw-cols.cols3{column-count:3}
+  .layprev .hw-cols p,.layprev .hw-cols blockquote,.layprev .hw-cols .hw-fig{
+    break-inside:avoid;-webkit-column-break-inside:avoid}
+  .layprev .hw-cols .hw-fig{float:none !important;width:100% !important;margin:0 0 12px !important}
+  .layprev .hw-cols p{font-size:.88rem;line-height:1.98}
+  .layprev .hw-lead{clear:both;margin:0 0 22px}
+  .layprev .hw-lead p{font-family:var(--serif);font-size:1.08rem;color:var(--ink);line-height:1.9}
+  .layprev .hw-boxed{clear:both;background:var(--paper-2);border:1px solid var(--line);
+    border-left:2px solid var(--jade);padding:18px 20px;margin:22px 0}
+  .layprev .hw-boxed p{font-size:.88rem;line-height:1.95;margin-bottom:.7em}
+  .layprev .hw-embed{position:relative;width:100%;aspect-ratio:16/9;background:var(--jade-d)}
+  .layprev .hw-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+  /* ---------- 캘린더 ---------- */
   .cal-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
     gap:24px;align-items:start}
-
-  /* 왼쪽 묶음 — 달력 아래에 일정이 바로 붙습니다 */
   .cal-left{display:flex;flex-direction:column;gap:16px;min-width:0}
-
-  /* ★ 오른쪽 쓰기 칸은 길쭉하므로, 스크롤해도 따라오게 둡니다 */
   .sch-write{position:sticky;top:76px}
-
-  /* ★ 폭이 좁아졌으니 한 줄에 하나씩 */
   #sel-list{display:grid;grid-template-columns:1fr;gap:10px}
   #sel-list .evrow{margin:0}
   .calhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
@@ -213,7 +266,6 @@
   .cnav{background:transparent;border:1px solid var(--line-2);width:32px;height:32px;
     border-radius:0;cursor:pointer;font-weight:500;color:var(--sumi);font-family:inherit}
   .cnav:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  /* ★ minmax(0,1fr) : 내용이 길어도 칸이 넓어지지 않습니다 */
   .cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;
     text-align:center;background:var(--line);border:1px solid var(--line)}
   .cnm{font-size:.7rem;font-weight:600;letter-spacing:.1em;color:var(--sumi);
@@ -225,7 +277,6 @@
   .cd.empty{background:var(--paper-2);cursor:default}
   .cd.sel{background:var(--ink);color:var(--paper)}
   .cd .n{font-weight:600;font-size:.74rem}
-  /* ★ 긴 제목은 칸을 늘리지 않고 아래로 줄바꿈합니다 (모바일과 같은 방식) */
   .ev{background:var(--paper-3);color:var(--ink-2);font-size:.62rem;font-weight:500;
     padding:2px 4px;margin-top:3px;min-width:0;overflow:hidden;
     white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45}
@@ -233,13 +284,13 @@
 
   .evrow{border:1px solid var(--line);padding:12px 14px;margin-bottom:9px;background:var(--paper)}
 
-  /* 기본 상태에서는 서랍 머리를 숨깁니다 (데스크탑) */
+  /* 데스크탑에서는 서랍 머리를 숨깁니다 */
   .ad-side-head{display:none}
 
   /* =========================================================
-     ★★ 모바일 메뉴 서랍 — 최종본 v3.3 (FAB 없음)
-     반드시 <style> 의 가장 마지막에 둡니다.
-     (CSS 는 같은 우선순위면 '뒤에 쓴 것'이 이깁니다)
+     모바일 메뉴 서랍
+     좁은 화면에서는 #side 를 <body> 바로 아래로 옮겨
+     어떤 경우에도 잘리지 않게 합니다.
      ========================================================= */
   .ad-ov{position:fixed;inset:0;background:rgba(22,37,30,.55);backdrop-filter:blur(2px);
     z-index:999;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
@@ -247,11 +298,11 @@
 
   @media(max-width:900px){
     .cal-wrap{grid-template-columns:1fr}
-    .sch-write{position:static}        /* ★ 추가 — 좁은 화면에서는 고정 해제 */
+    .sch-write{position:static}
+    .layprev .hw-cols.cols2,.layprev .hw-cols.cols3{column-count:1;column-rule:none}
+    .layprev .hw-fig-left,.layprev .hw-fig-right,.layprev .hw-fig-center{
+      float:none;width:100%;margin:18px 0}
 
-    /* ---------- ① 서랍 본체 ----------
-       #side 라는 id 로 직접 잡습니다.
-       JS 가 이 요소를 body 직계로 옮겨도 선택자가 그대로 먹습니다. */
     #side.ad-side{
       position:fixed !important;
       top:0 !important; left:0 !important; right:auto !important; bottom:0 !important;
@@ -265,19 +316,17 @@
       border:none !important;
       border-right:1px solid var(--line) !important;
       border-radius:0 !important;
-      z-index:1000 !important;                 /* 막(999)보다 위 */
+      z-index:1000 !important;
       transform:translate3d(-106%,0,0);
       visibility:hidden;
       transition:transform .3s cubic-bezier(.16,1,.3,1), visibility .3s;
     }
-    /* ★ 열림 : <html> 에 표시합니다 */
     html.ad-open #side.ad-side{
       transform:translate3d(0,0,0) !important;
       visibility:visible !important;
       box-shadow:0 0 44px rgba(22,37,30,.32) !important;
     }
 
-    /* ---------- ② 그룹 제목 · 메뉴 버튼 ---------- */
     #side.ad-side h6{
       display:block !important;margin:18px 18px 6px !important;
       font-size:.62rem;letter-spacing:.26em;color:var(--sumi);
@@ -294,7 +343,6 @@
       border-left-color:var(--ink) !important;
     }
 
-    /* ---------- ③ 서랍 머리 (줄바꿈 방지) ---------- */
     #side .ad-side-head{
       display:flex !important;align-items:center;justify-content:space-between;
       gap:10px;flex-wrap:nowrap;
@@ -306,7 +354,6 @@
       font-family:var(--serif);font-size:.86rem;letter-spacing:.12em;
       white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     }
-    /* × 는 34×34 정사각형 고정 */
     #side button.ad-side-x{
       display:inline-flex !important;align-items:center;justify-content:center;
       width:34px !important;height:34px !important;flex:0 0 34px;
@@ -321,15 +368,12 @@
       background:var(--ivory) !important;color:var(--jade-d) !important;
     }
 
-    /* ---------- ④ 여는 버튼 ---------- */
     #dash .ad-burger{display:flex !important}
 
-    /* 열려 있는 동안 뒤 배경 스크롤 잠금 */
+    /* 서랍이 열려 있는 동안 뒤 배경은 움직이지 않습니다 */
     html.ad-open,html.ad-open body{overflow:hidden !important}
 
-    /* ---------- ⑤ 본문 ---------- */
     .ad-body{grid-template-columns:1fr !important;padding:0 14px;gap:18px}
-    .cal-wrap{grid-template-columns:1fr}
     .pane{padding:22px 18px 28px}
 
     #dash .ad-top b{font-size:.88rem;letter-spacing:.2em}
@@ -345,7 +389,7 @@
     #side .ad-side-head{display:none !important}
   }
 
-  /* 햄버거 → × 변형 (열림 표시가 <html> 에 있습니다) */
+  /* 햄버거 → × 모양 */
   html.ad-open #dash .ad-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
   html.ad-open #dash .ad-burger span:nth-child(2){opacity:0}
   html.ad-open #dash .ad-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
@@ -373,9 +417,13 @@
     #login-box{margin:7vh 16px;padding:34px 22px 26px}
     .cd{min-height:50px;padding:4px}
     .ev{font-size:.58rem}
+    .tfl{flex:0 0 100%}
+    .tfn{margin-left:0}
+    .layb{font-size:.68rem;padding:6px 9px}
+    .layprev{padding:16px 14px}
   }
 
-  /* ★ 아주 좁은 화면(폴더블 커버, 320px 등) : 로고를 접어 햄버거를 지킵니다 */
+  /* 아주 좁은 화면에서는 로고를 접어 햄버거 자리를 지킵니다 */
   @media(max-width:430px){
     #dash .ad-top b{display:none}
     #dash .ad-cur{font-size:.8rem;color:var(--ivory)}
@@ -397,6 +445,7 @@
     </div>
     <button class="b b-main" style="width:100%" id="lg-btn">로그인</button>
   </form>
+  <div class="lockinfo" id="lock-info"></div>
   <a href="index.html" class="back">← 메인으로</a>
 </div>
 
@@ -471,7 +520,7 @@
 
         <div class="cal-wrap">
 
-          <!-- ★ 왼쪽 : 달력 + 그 날의 일정 -->
+          <!-- 왼쪽 : 달력 + 그 날의 일정 -->
           <div class="cal-left">
             <div class="box" style="margin:0">
               <div class="calhd">
@@ -492,7 +541,7 @@
             </div>
           </div>
 
-          <!-- ★ 오른쪽 : 쓰기 · 고치기 -->
+          <!-- 오른쪽 : 쓰기 · 고치기 -->
           <div class="box sch-write" style="margin:0">
             <b id="sch-ttl">일정 추가</b>
             <form id="sch-form" onsubmit="schSave(event)" style="margin-top:16px">
@@ -502,13 +551,23 @@
                 <div class="field"><label for="sch-end">종료일</label><input type="date" id="sch-end">
                   <div class="fhint">기본은 <b>시작일과 같은 날</b>입니다. 여러 날 이어지는 행사면 마지막 날로 바꾸세요.</div>
                 </div>
-                <div class="field"><label for="sch-time">시작 시간</label><input type="time" id="sch-time"></div>
+                <div class="field"><label for="sch-time">시작 시간</label><input type="time" id="sch-time">
+                  <div class="fhint">마지막에 쓴 시간이 <b>자동으로 채워집니다.</b> 그대로 두거나 고치세요.</div>
+                </div>
                 <div class="field"><label for="sch-kind">구분</label>
                   <select id="sch-kind">
-                    <option value="normal">일반</option><option value="regular">정기 모임</option>
-                    <option value="special">특별 행사</option><option value="notice">공지</option>
+                    <option value="normal">일반</option>
+                    <option value="regular">정기 모임</option>
+                    <option value="special">특별 행사</option>
+                    <option value="notice">공지</option>
                     <option value="closed">휴무</option>
-                  </select></div>
+                    <option value="기타">기타</option>
+                    <option value="__custom">직접 입력…</option>
+                  </select>
+                  <input id="sch-kind-etc" maxlength="20" style="display:none;margin-top:8px"
+                         placeholder="예 : 답사, 시음회, 총회" aria-label="구분 직접 입력">
+                  <div class="fhint">목록에 없는 구분은 <b>직접 입력</b>을 골라 적으시면 됩니다.</div>
+                </div>
               </div>
               <div class="field"><label for="sch-title">제목 *</label><input id="sch-title" required placeholder="봄맞이 야외 찻자리"></div>
               <div class="field"><label for="sch-loc">장소</label><input id="sch-loc" placeholder="동아리방"></div>
@@ -522,7 +581,7 @@
 
         </div>
       </section>
-      
+
       <!-- 학술지 심사 -->
       <section class="pane" id="p-journal">
         <h2>투고 심사</h2>
@@ -596,7 +655,6 @@
 <script src="assets/js/api.js"></script>
 <script src="assets/js/ui.js"></script>
 <script>
-/* ui.js v2 의 escAttr 가 없을 때를 대비한 안전장치 */
 const E = HW.esc;
 const A = HW.escAttr || HW.esc;
 
@@ -608,15 +666,18 @@ const MENU = [
   ['페이지', [['intro-index','홈 소개글'],['intro-about','동아리 소개글'],
               ['history','연혁'],['rules','회칙'],['popups','공지 팝업']]],
   ['일정',   [['schedule','일정']]],
-  ['茶書',   [['teas','차 도감'],['teamap','차 지도'],['teaware','다구']]],
+  ['다서',   [['teas','차 도감'],['teamap','차 지도'],['teaware','다구']]],
   ['이야기', [['posts','글 쓰기 · 관리'],['journal','투고 심사'],
               ['issues','호 관리'],['series','이야기 종류'],['comments','댓글']]],
   ['기타',   [['audit','변경 이력']]]
 ];
 
-/* 현재 메뉴 이름 표시용 */
+/* 현재 보고 있는 메뉴 이름 표시용 */
 const LABEL = {};
 MENU.forEach(([, items]) => items.forEach(([k, l]) => { LABEL[k] = l; }));
+
+/* 날짜 컬럼이 timestamptz 여도 안전하게 YYYY-MM-DD 로 자릅니다 */
+function dOnly(v){ return v ? String(v).slice(0,10) : ''; }
 
 /* =========================================================
    1. 제네릭 CRUD 정의
@@ -627,7 +688,7 @@ const DEFS = {
     desc:'메인 페이지 중간의 소개 문단입니다. 개수는 자유롭게 늘릴 수 있습니다.',
     fixed:{page_key:'index'}, where:['page_key','index'], order:['sort_order',true],
     fields:[ F('sort_order','표시 순서','number',{def:0,half:1}),
-             F('eyebrow','영문 소제목','text',{ph:'TEA CULTURE',half:1}),
+             F('eyebrow','소제목','text',{ph:'차 문화',half:1}),
              F('title','제목','text',{req:1}),
              F('content','본문','textarea',{rows:5}),
              F('image_url','이미지 / 영상','media'),
@@ -639,7 +700,7 @@ const DEFS = {
     desc:'about.html 에 나오는 소개 문단입니다.',
     fixed:{page_key:'about'}, where:['page_key','about'], order:['sort_order',true],
     fields:[ F('sort_order','표시 순서','number',{def:0,half:1}),
-             F('eyebrow','영문 소제목','text',{ph:'ABOUT US',half:1}),
+             F('eyebrow','소제목','text',{ph:'우리의 이야기',half:1}),
              F('title','제목','text',{req:1}),
              F('content','본문','textarea',{rows:5}),
              F('image_url','이미지 / 영상','media'),
@@ -647,7 +708,9 @@ const DEFS = {
     card:r=>({t:r.title, s:`#${r.sort_order} · ${r.eyebrow||''}`, b:r.content,
       chips:[[r.is_visible?'공개':'숨김', r.is_visible?'':'gray']]}) },
 
-  'history': { table:'history', name:'연혁', desc:'창립부터의 발자취입니다.',
+  'history': { table:'history', name:'연혁',
+    desc:'창립부터의 발자취입니다. 공개 화면에서는 가로로 이어지는 한 줄 띠로 나타나며, ' +
+         '주요 사건으로 강조한 항목은 축 위의 점이 크고 붉게 표시됩니다.',
     order:['sort_order',true],
     fields:[ F('sort_order','표시 순서','number',{def:0,half:1}),
              F('year','연도 / 시기','text',{req:1,ph:'1986 또는 2026.03',half:1}),
@@ -656,13 +719,17 @@ const DEFS = {
     card:r=>({t:r.year, s:'', b:r.content,
       chips:r.is_major?[['주요','blue']]:[]}) },
 
-  'rules': { table:'rules', name:'회칙', desc:'조항 단위로 등록합니다.',
-    order:['sort_order',true],
+  /* 회칙은 장(章) 단위로 등록하고, 조항은 내용 안에 함께 적습니다 */
+  'rules': { table:'rules', name:'회칙',
+    desc:'장 하나를 한 묶음으로 등록합니다. 제1조·제2조처럼 여러 조항은 ' +
+         '아래 내용 칸에 줄을 바꿔 가며 한 번에 적으시면 됩니다.',
+    fixed:{ article:'' }, order:['sort_order',true],
     fields:[ F('sort_order','표시 순서','number',{def:0,half:1}),
-             F('chapter','장','text',{ph:'제1장 총칙',half:1}),
-             F('article','조','text',{ph:'제1조 (명칭)'}),
-             F('content','내용','textarea',{rows:3,req:1}) ],
-    card:r=>({t:r.article||r.chapter||'조항', s:r.chapter||'', b:r.content}) },
+             F('chapter','장','text',{req:1,ph:'제1장 총칙',half:1}),
+             F('content','내용 (조항 전체)','textarea',
+               {rows:8,req:1,
+                ph:'제1조 (명칭) 본회는 효원다회라 한다.\n제2조 (목적) 본회는 …'}) ],
+    card:r=>({t:r.chapter||'회칙', s:`#${r.sort_order}`, b:r.content}) },
 
   'popups': { table:'popups', name:'공지 팝업',
     desc:'사이트에 접속하면 떠오르는 공지창입니다. 노출 기간을 지정하면 그 기간에만 나타나고, ' +
@@ -685,10 +752,12 @@ const DEFS = {
         s:`${dOnly(r.start_at)||'시작 제한 없음'} ~ ${dOnly(r.end_at)||'종료 제한 없음'}`,
         b:r.body, chips:[[ps[0], ps[1]]] }; } },
 
-  'teas': { table:'teas', name:'차 도감', desc:'카테고리는 쉼표로 여러 개 입력하면 자동 생성됩니다.',
+  'teas': { table:'teas', name:'차 도감',
+    desc:'카테고리는 쉼표로 여러 개 입력하면 자동 생성됩니다. ' +
+         '목록 위의 카테고리·상태를 누르면 고치려는 차를 바로 찾을 수 있습니다.',
     order:['sort_order',true],
     fields:[ F('name','차 이름','text',{req:1,half:1}),
-             F('name_hanja','한자 이름','text',{half:1}),
+             F('name_hanja','다원','text',{ph:'하동 쌍계제다',half:1}),
              F('_cats','카테고리 (쉼표 구분)','text',{req:1,ph:'녹차, 한국차'}),
              F('origin','산지','text',{ph:'하동',half:1}),
              F('temp','적정 온도','text',{ph:'70',half:1}),
@@ -698,7 +767,8 @@ const DEFS = {
              F('sort_order','표시 순서','number',{def:0,half:1}),
              F('description','설명','textarea',{rows:3}),
              F('image_url','사진','media') ],
-    card:r=>({t:r.name, s:(r.catNames||[]).join(', '), b:r.description, img:r.image_url,
+    card:r=>({t:r.name, s:[(r.catNames||[]).join(', '), r.name_hanja].filter(Boolean).join(' · '),
+      b:r.description, img:r.image_url,
       chips:[[{unopened:'미개봉',opened:'개봉',archived:'다 마심'}[r.status]||'',
               r.status==='opened'?'blue':r.status==='archived'?'gray':'']]}) },
 
@@ -725,14 +795,14 @@ const DEFS = {
              F('image_url','대표 사진','media'),
              F('video_url','사용법 영상','video') ],
     card:r=>({t:r.name, s:`#${r.display_order} · ${r.subtitle||''}`, b:r.description, img:r.image_url,
-      /* ★ B-6 : text 컬럼이면 문자열 길이("37단계")가 찍히던 문제 */
       chips:[[ `${parseStepsLike(r.usage_steps).length}단계`,
                parseStepsLike(r.usage_steps).length ? '' : 'gray' ],
              r.video_url ? ['영상','blue'] : null ].filter(Boolean) }) },
 
   'posts': { table:'journal_posts', name:'이야기 글',
     desc:'집행부가 직접 쓰는 글입니다. 차마을(동아리 이야기) · 다바라기(학술지) 중 ' +
-         '어디에 실을지 고르세요. 회원 투고는 「투고 심사」에서 처리합니다.',
+         '어디에 실을지 고르세요. 본문은 아래 도구 단추로 사진 위치와 단 나누기를 ' +
+         '신문처럼 자유롭게 짜실 수 있습니다. 회원 투고는 「투고 심사」에서 처리합니다.',
     fixed:{ source:'staff' }, where:['source','staff'], order:['created_at',false],
     fields:[ F('series_id','실을 곳','select',{opts:[],half:1}),
              F('kind','글 종류','select',{opts:[['story','이야기'],['news','소식'],
@@ -746,20 +816,23 @@ const DEFS = {
              F('sort_order','표시 순서','number',{def:0,half:1}),
              F('summary','한 줄 요약','text'),
              F('tags','태그 (쉼표 구분)','tags'),
-             F('body','본문','textarea',{rows:10,req:1}),
-             F('image_url','대표 이미지 / 영상','media') ],
+             F('body','본문 — 신문식 조판','layout',{rows:16,req:1}),
+             F('image_url','대표 이미지 / 영상','media',
+               {hint:'목록 카드와 글 맨 위에 크게 들어가는 그림입니다. 본문 안의 사진은 ' +
+                     '아래 본문 칸에서 따로 넣습니다.'}) ],
     card:r=>({t:r.title, s:`${SERIES_NAME[r.series_id]||'실을 곳 미지정'} · ${r.author||''}`,
-      b:r.summary||r.body, img:r.image_url,
+      b:r.summary || HW.layoutPlain(r.body), img:r.image_url,
       chips:[[r.status==='published'?'공개':'초안', r.status==='published'?'':'gray']]}) },
 
-    'series': { table:'journal_series', name:'이야기 종류',
-    noNew:true, noDel:true,          /* ★ 새로 만들기·삭제 잠금 — 수정만 가능 */
+  'series': { table:'journal_series', name:'이야기 종류',
+    noNew:true, noDel:true,          /* 새로 만들기·삭제 잠금 — 수정만 가능 */
     desc:'차마을 · 다바라기 두 가지로 고정되어 있습니다. 새로 만들거나 지울 수 없고, ' +
          '아래 목록에서 수정만 하실 수 있습니다. 여기 적은 이름·소개·이미지가 ' +
          '이야기 허브의 「두 갈래」 카드와 메뉴에 그대로 나옵니다.',
     order:['sort_order',true],
     fields:[ F('sort_order','표시 순서','number',{def:0,half:1}),
-             F('slug','영문 주소(slug)','text',{req:1,ph:'chamaeul',half:1}),
+             F('slug','영문 주소(slug)','text',{req:1,ph:'chamaeul',half:1,
+               hint:'상단 메뉴의 차마을·다바라기 링크가 이 값을 씁니다. 바꾸면 메뉴가 연결되지 않습니다.'}),
              F('name','이름 (카드 제목)','text',{req:1,half:1}),
              F('name_hanja','한자 이름 (카드 작은 글씨)','text',{half:1}),
              F('tagline','한 줄 소개 (카드 본문)','text',
@@ -776,9 +849,6 @@ const DEFS = {
               r.is_active ? null : ['사용 안 함','gray'] ].filter(Boolean) }) }
 };
 
-/* ★ 날짜 컬럼이 timestamptz 여도 안전하게 YYYY-MM-DD 로 자릅니다 */
-function dOnly(v){ return v ? String(v).slice(0,10) : ''; }
-
 function popupState(r){
   const t = HW.ymd(new Date());
   const s = dOnly(r.start_at), e = dOnly(r.end_at);
@@ -789,12 +859,102 @@ function popupState(r){
 }
 
 /* =========================================================
-   2. 로그인 (계정 1개)
+   2. 로그인 · 자동 잠금
+   · 아무 동작이 없으면 IDLE_MIN 분 뒤에 잠깁니다
+   · 로그인한 지 MAX_HOUR 시간이 지나면 작업 중이어도 잠깁니다
+   · 두 숫자만 고치면 시간이 바뀝니다
    ========================================================= */
+const IDLE_MIN = 30;
+const MAX_HOUR = 8;
+const LOGIN_KEY = 'hw-admin-login-at';
+const LOCK_MSG  = 'hw-admin-lock-msg';
+
+let DASH_ON = false, idleT = null, warnT = null, ageT = null, lastTouch = 0;
+
+function stampLogin(){
+  try{ localStorage.setItem(LOGIN_KEY, String(Date.now())); }catch(e){}
+}
+/* 로그인한 지 얼마나 지났는지(ms). 기록이 없으면 지금을 기준으로 삼습니다 */
+function loginAge(){
+  let t = 0;
+  try{ t = Number(localStorage.getItem(LOGIN_KEY)) || 0; }catch(e){}
+  if(!t){ stampLogin(); return 0; }
+  return Date.now() - t;
+}
+function clearStamp(){
+  try{ localStorage.removeItem(LOGIN_KEY); }catch(e){}
+}
+
+/* 잠그고 로그인 화면으로 돌아갑니다 */
+async function lockOut(msg){
+  DASH_ON = false;
+  clearTimeout(idleT); clearTimeout(warnT); clearInterval(ageT);
+  clearStamp();
+  try{ sessionStorage.setItem(LOCK_MSG, msg); }catch(e){}
+  try{ await HW.api.logout(); }catch(e){}
+  location.reload();
+}
+
+/* 사람이 움직이면 잠금 시계를 되돌립니다 (5초에 한 번만 반응) */
+function touchIdle(){
+  if(!DASH_ON) return;
+  const now = Date.now();
+  if(now - lastTouch < 5000) return;
+  lastTouch = now;
+
+  clearTimeout(idleT); clearTimeout(warnT);
+  warnT = setTimeout(() =>
+    HW.toast('1분 뒤 자동으로 잠깁니다. 화면을 한 번 눌러주세요','warn'),
+    Math.max(1, IDLE_MIN - 1) * 60000);
+  idleT = setTimeout(() =>
+    lockOut(`${IDLE_MIN}분간 동작이 없어 자동으로 잠갔습니다. 다시 로그인해 주세요.`),
+    IDLE_MIN * 60000);
+}
+['click','keydown','input','scroll','touchstart','mousemove'].forEach(ev =>
+  document.addEventListener(ev, touchIdle, { passive:true, capture:true }));
+
+/* 다른 탭을 보다 돌아왔을 때도 만료를 확인합니다 */
+document.addEventListener('visibilitychange', () => {
+  if(!DASH_ON || document.visibilityState !== 'visible') return;
+  if(loginAge() > MAX_HOUR * 3600000)
+    lockOut(`로그인한 지 ${MAX_HOUR}시간이 지나 자동으로 잠갔습니다. 다시 로그인해 주세요.`);
+});
+
+function startGuards(){
+  DASH_ON = true;
+  lastTouch = 0;
+  touchIdle();
+  clearInterval(ageT);
+  ageT = setInterval(() => {
+    if(loginAge() > MAX_HOUR * 3600000)
+      lockOut(`로그인한 지 ${MAX_HOUR}시간이 지나 자동으로 잠갔습니다. 다시 로그인해 주세요.`);
+  }, 60000);
+}
+
+/* 첫 진입 — 이미 로그인되어 있으면 바로 들어갑니다 */
 (async () => {
   HW.qs('#acc-hint').textContent =
     (HW_CONFIG.ADMIN_EMAIL || '').replace(/(.{2}).*(@.*)/, '$1***$2') || '집행부 공용 계정';
-  try{ if (await HW.api.session() && await HW.api.isAdmin()) boot(); }catch(e){}
+  HW.qs('#lock-info').innerHTML =
+    `보안을 위해 <b>${IDLE_MIN}분간 동작이 없으면</b> 자동으로 잠깁니다.<br>` +
+    `로그인 후 <b>${MAX_HOUR}시간</b>이 지나면 다시 로그인하셔야 합니다.`;
+
+  try{
+    const m = sessionStorage.getItem(LOCK_MSG);
+    if(m){ sessionStorage.removeItem(LOCK_MSG); HW.toast(m, 'warn'); }
+  }catch(e){}
+
+  try{
+    if (await HW.api.session() && await HW.api.isAdmin()){
+      if (loginAge() > MAX_HOUR * 3600000){
+        try{ await HW.api.logout(); }catch(e){}
+        clearStamp();
+        HW.toast(`로그인한 지 ${MAX_HOUR}시간이 지나 잠겼습니다. 다시 로그인해 주세요`, 'warn');
+      }else{
+        boot();
+      }
+    }
+  }catch(e){}
 })();
 
 async function doLogin(e){
@@ -804,25 +964,30 @@ async function doLogin(e){
   try{
     await HW.api.login('', HW.qs('#lg-pw').value);
     HW.qs('#lg-pw').value = '';
+    stampLogin();
     HW.okMsg('인증되었습니다');
     boot();
   }catch(err){ HW.errMsg(err); }
   btn.disabled = false; btn.textContent = '로그인';
 }
-async function doLogout(){ await HW.api.logout(); location.reload(); }
+async function doLogout(){
+  DASH_ON = false;
+  clearTimeout(idleT); clearTimeout(warnT); clearInterval(ageT);
+  clearStamp();
+  await HW.api.logout();
+  location.reload();
+}
 
 /* =========================================================
-   2-1. 모바일 메뉴 서랍  v3.3  (떠다니는 버튼 없음)
-   핵심 : 좁은 화면에서는 #side 를 <body> 직계로 '물리적으로' 옮깁니다.
-          조상(#dash, .ad-body)이 사라지므로 position:fixed 가
-          어떤 경우에도 잘리지 않습니다.
+   2-1. 모바일 메뉴 서랍
+   좁은 화면에서는 #side 를 <body> 직계로 옮겨
+   position:fixed 가 어떤 경우에도 잘리지 않게 합니다.
    ========================================================= */
 const SIDE_MQ  = window.matchMedia('(max-width:900px)');
 const isNarrow = () => SIDE_MQ.matches;
 const $side    = () => document.getElementById('side');
 const $adbody  = () => document.querySelector('.ad-body');
 
-/* 좁으면 body 직계로, 넓으면 원래 자리(.ad-body 첫 칸)로 되돌립니다 */
 function placeSide(){
   const s = $side(); if(!s) return;
   if(isNarrow()){
@@ -859,7 +1024,6 @@ HW.qs('#ad-burger').addEventListener('click', sideToggle);
 HW.qs('#ad-ov').addEventListener('click', sideClose);
 document.addEventListener('keydown', e => { if(e.key === 'Escape') sideClose(); });
 
-/* 창 크기·가로세로 전환 대응 */
 if(SIDE_MQ.addEventListener) SIDE_MQ.addEventListener('change', placeSide);
 else                         SIDE_MQ.addListener(placeSide);
 window.addEventListener('orientationchange', () => setTimeout(placeSide, 120));
@@ -871,7 +1035,6 @@ async function boot(){
   HW.qs('#login-box').style.display = 'none';
   HW.qs('#dash').style.display = 'block';
 
-  /* 서랍 머리(모바일 전용) + 메뉴 버튼 */
   HW.qs('#side').innerHTML =
     `<div class="ad-side-head">
        <span>집행부 메뉴</span>
@@ -881,16 +1044,18 @@ async function boot(){
       `<h6>${E(g)}</h6>` + items.map(([k,l]) =>
         `<button type="button" data-k="${A(k)}">${E(l)}</button>`).join('')).join('');
 
-  /* 사이드 메뉴 위임 — 메뉴 선택과 × 닫기를 함께 처리합니다 */
   HW.qs('#side').addEventListener('click', e => {
     if(e.target.closest('.ad-side-x')){ sideClose(); return; }
     const b = e.target.closest('button[data-k]'); if(b) go(b.dataset.k);
   });
 
   Object.keys(DEFS).forEach(buildPane);
+  bindTeaFilter();
+
   const s = await HW.api.session();
-  HW.qs('#whoami').textContent = s ? '집행부' : '';
-  placeSide();          /* ★ 서랍을 올바른 자리로 배치 */
+  HW.qs('#whoami').textContent = s ? `집행부 · ${IDLE_MIN}분 미사용 시 자동 잠금` : '';
+  placeSide();
+  startGuards();
   go('home');
 }
 
@@ -900,7 +1065,7 @@ function go(k){
   const p = HW.qs('#p-'+k); if(p) p.classList.add('on');
 
   const cur = HW.qs('#ad-cur'); if(cur) cur.textContent = LABEL[k] || '';
-  sideClose();                                   /* 메뉴를 고르면 서랍을 닫습니다 */
+  sideClose();
   window.scrollTo({top:0,behavior:'smooth'});
 
   if (DEFS[k])             loadList(k);
@@ -913,16 +1078,23 @@ function go(k){
   else if (k==='home')     loadStat();
 }
 
+/* 홈 집계 — 예정 일정은 '오늘 이후에 끝나는' 행사를 모두 셉니다 */
 async function loadStat(){
   const box = HW.qs('#stat');
   try{
+    const today = HW.ymd(new Date());
     const [tea, sch, pend, cm, pop] = await Promise.all([
       HW.api.teas(),
-      HW.api.schedules(HW.ymd(new Date())),
+      HW.api.schedules(),
       HW.api.postsByStatus('pending'),
       HW.sb.from('journal_comments').select('id',{count:'exact',head:true}),
       HW.sb.from('popups').select('*').eq('is_active',true)
     ]);
+    const up = (sch || []).filter(s => {
+      const sd = dOnly(s.date); if(!sd) return false;
+      const ed = dOnly(s.end_date);
+      return (ed && ed > sd ? ed : sd) >= today;
+    });
     const livePop = (pop.data || []).filter(p => popupState(p)[0] === '노출 중').length;
     const cell = (n,l,hot) =>
       `<div style="min-width:92px">
@@ -932,7 +1104,7 @@ async function loadStat(){
        </div>`;
     box.innerHTML = `<div style="display:flex;gap:40px;flex-wrap:wrap">
       ${cell(tea.length,'등록된 차')}
-      ${cell(sch.length,'예정 일정')}
+      ${cell(up.length,'예정 일정')}
       ${cell(pend.length,'심사 대기', pend.length>0)}
       ${cell(cm.count||0,'전체 댓글')}
       ${cell(livePop,'노출 중 팝업', livePop>0)}
@@ -942,11 +1114,8 @@ async function loadStat(){
 
 /* =========================================================
    3. 제네릭 CRUD 엔진
-   ---------------------------------------------------------
-   ★ A-4 / A-5 공통 : DB 컬럼이 jsonb 가 아니라 text 로 만들어져 있으면
-     기존 코드는 Array.isArray 가 false → 빈 값으로 처리했습니다.
-     - tags  : editRow 에서 .join TypeError → 수정 폼이 안 채워짐
-     - steps : 사용 순서 칸이 빈 칸으로 보임 → 저장하면 기존 단계 전멸
+   DB 컬럼이 jsonb 가 아니라 text 로 만들어져 있어도
+   태그와 사용 순서가 정상 동작하도록 양쪽을 모두 받습니다.
    ========================================================= */
 function parseStepsLike(v){
   if (Array.isArray(v)) return v;
@@ -999,10 +1168,11 @@ function textToSteps(txt){
                    : { title:l.slice(0,i).trim(), desc:l.slice(i+1).trim() };
     });
 }
+
 /* =========================================================
-   ★ 표시 순서 자동 번호 매기기
-     · 새 등록 : 마지막 번호 + 1 을 미리 채웁니다
-     · 번호를 직접 고치면 그 자리에 끼우고 나머지를 1씩 밀거나 당깁니다
+   표시 순서 자동 번호 매기기
+   · 새 등록 : 마지막 번호 + 1 을 미리 채웁니다
+   · 번호를 직접 고치면 그 자리에 끼우고 나머지를 밀거나 당깁니다
    ========================================================= */
 function orderKey(key){
   const d = DEFS[key]; if(!d) return null;
@@ -1010,7 +1180,6 @@ function orderKey(key){
   return (k && /_order$/.test(k) && d.fields.some(f => f.k === k)) ? k : null;
 }
 
-/* 목록을 다시 읽어옵니다 (loadList 와 같은 조건) */
 async function fetchRows(key){
   const d = DEFS[key];
   if (key === 'teas') return await HW.api.teas();
@@ -1021,7 +1190,6 @@ async function fetchRows(key){
   return r.data || [];
 }
 
-/* 새 등록 칸에 다음 번호를 미리 넣습니다 (수정 중일 때는 손대지 않습니다) */
 function syncOrderDefault(key){
   const ok = orderKey(key); if(!ok) return;
   const idEl = HW.qs(`#${key}--id`); if(!idEl || idEl.value) return;
@@ -1029,7 +1197,6 @@ function syncOrderDefault(key){
   el.value = (CACHE[key] || []).length + 1;
 }
 
-/* 저장된 글을 want 번째 자리에 놓고 전체를 1…N 으로 다시 매깁니다 */
 async function reorderRows(key, savedId, want){
   const ok = orderKey(key); if(!ok || !savedId) return;
   const d = DEFS[key];
@@ -1044,7 +1211,7 @@ async function reorderRows(key, savedId, want){
     .sort((a,b) => (Number(a[ok]) || 0) - (Number(b[ok]) || 0));
 
   let pos = Number(want);
-  if(!Number.isFinite(pos) || pos < 1) pos = others.length + 1;   /* 비웠으면 맨 뒤 */
+  if(!Number.isFinite(pos) || pos < 1) pos = others.length + 1;
   pos = Math.min(pos, others.length + 1);
 
   const list = others.slice();
@@ -1052,7 +1219,7 @@ async function reorderRows(key, savedId, want){
 
   for(let i = 0; i < list.length; i++){
     const n = i + 1;
-    if(Number(list[i][ok]) === n) continue;                        /* 안 바뀌면 건너뜁니다 */
+    if(Number(list[i][ok]) === n) continue;
     const r = await HW.sb.from(d.table).update({ [ok]: n }).eq('id', list[i].id);
     if(r.error){ console.warn('[order]', r.error.message); break; }
   }
@@ -1060,7 +1227,7 @@ async function reorderRows(key, savedId, want){
 
 function buildPane(key){
   const d = DEFS[key];
-  /* ★ noNew : 평소엔 입력칸을 접어 두고, 수정을 누를 때만 펼칩니다 */
+  /* noNew 패널은 평소 입력칸을 접어 두고, 수정을 누를 때만 펼칩니다 */
   HW.qs('#p-'+key).innerHTML = `
     <h2>${E(d.name)}</h2><p class="desc">${E(d.desc||'')}</p>
     ${d.noNew ? `<div class="box" id="${key}-lock"
@@ -1083,10 +1250,13 @@ function buildPane(key){
         </div>
       </form>
     </div>
+    ${key === 'teas' ? `<div class="tfbar" id="teas-filter"></div>` : ''}
     <div id="${key}-list" class="list"></div>`;
+
+  /* 조판 칸이 있으면 도구 단추를 연결합니다 */
+  d.fields.forEach(f => { if(f.t === 'layout') bindLayout(`${key}--${f.k}`); });
 }
 
-/* ★ placeholder · label · hint 전부 이스케이프합니다 (B4) */
 function fieldHtml(key,f){
   const id = `${key}--${f.k}`;
   const cls = f.half ? 'half' : 'full';
@@ -1134,6 +1304,8 @@ function fieldHtml(key,f){
           한 줄에 <b>한 단계</b>씩 적습니다. 세로줄 <b>|</b> 로 나누면
           앞은 <b>단계 제목</b>, 뒤는 <b>작은 설명</b>으로 표시됩니다.
         </div></div>`;
+    case 'layout':
+      return layoutFieldHtml(key, f, id, req);
     case 'tags':
       inner = `<input id="${id}" placeholder="${A(f.ph||'봄, 녹차')}">`; break;
     default:
@@ -1142,7 +1314,187 @@ function fieldHtml(key,f){
   return `<div class="field ${cls}"><label for="${id}">${lab}</label>${inner}${hint}</div>`;
 }
 
-/* ★ '이야기 글' 패널의 '실을 곳' 선택지 — journal_series 에서 가져옵니다 */
+/* =========================================================
+   3-1. 신문식 조판 칸
+   · 단추를 누르면 글 쓰는 칸에 표시가 끼워집니다
+   · 미리보기를 켜면 실제 지면 모양으로 바로 확인됩니다
+   · 아무 표시도 쓰지 않으면 평범한 문단 글이 됩니다
+   ========================================================= */
+function layoutFieldHtml(key, f, id, req){
+  const PH =
+    '[강조]\n' +
+    '한 해의 첫 찻자리를 열었습니다.\n' +
+    '[끝]\n\n' +
+    '## 봄을 기다리며\n' +
+    '[사진 https://예시.jpg 오른쪽 | 동아리방의 개완]\n' +
+    '본문을 적습니다. 사진 옆으로 글이 자연스럽게 흘러갑니다.\n\n' +
+    '[두단]\n' +
+    '글이 길 때는 이렇게 두 단으로 나누면 신문처럼 촘촘해집니다.\n' +
+    '[끝]';
+
+  return `<div class="field full">
+    <label for="${id}">${E(f.l)}</label>
+
+    <div class="laybar" data-lay="${id}">
+      <button type="button" class="layb" data-ins="h2">소제목</button>
+      <button type="button" class="layb" data-ins="h3">작은 제목</button>
+      <button type="button" class="layb" data-ins="bold">굵게</button>
+      <button type="button" class="layb" data-ins="quote">인용</button>
+      <button type="button" class="layb" data-ins="hr">구분선</button>
+      <span class="laysep" aria-hidden="true"></span>
+      <button type="button" class="layb" data-ins="img-left">사진 왼쪽</button>
+      <button type="button" class="layb" data-ins="img-right">사진 오른쪽</button>
+      <button type="button" class="layb" data-ins="img-full">사진 전체</button>
+      <button type="button" class="layb" data-ins="video">영상</button>
+      <label class="layb">사진 올려 넣기
+        <input type="file" accept="image/*,video/*" hidden data-up="${id}"></label>
+      <span class="laysep" aria-hidden="true"></span>
+      <button type="button" class="layb" data-ins="cols2">2단</button>
+      <button type="button" class="layb" data-ins="cols3">3단</button>
+      <button type="button" class="layb" data-ins="lead">머리글</button>
+      <button type="button" class="layb" data-ins="boxed">상자</button>
+      <span class="laysep" aria-hidden="true"></span>
+      <button type="button" class="layb" data-act="prev">미리보기</button>
+      <button type="button" class="layb" data-act="help">적는 법</button>
+    </div>
+
+    <div class="layhelp" id="${id}-help">
+      <b>표시를 쓰지 않으면</b> 지금까지처럼 평범한 글로 나옵니다. 필요한 곳에만 쓰세요.<br>
+      <code>## 소제목</code> · <code>### 작은 제목</code> · <code>---</code> 구분선 ·
+      <code>&gt; 인용문</code> · <code>**굵게**</code><br>
+      <code>[사진 주소 오른쪽 | 설명]</code> — 왼쪽 · 오른쪽은 <b>글이 사진 옆을 감쌉니다.</b>
+      전체 · 가운데도 쓸 수 있습니다.<br>
+      <code>[영상 주소 | 설명]</code> — 유튜브 주소나 올린 mp4를 넣습니다.<br>
+      <code>[두단]</code> … <code>[끝]</code> — 사이의 글이 신문처럼 두 단으로 흐릅니다
+      (<code>[세단]</code>도 가능).<br>
+      <code>[강조]</code> … <code>[끝]</code> 큰 머리글 ·
+      <code>[상자]</code> … <code>[끝]</code> 테두리 상자<br>
+      <b>글이 짧으면</b> 강조 + 사진 전체로 시원하게, <b>길면</b> 두 단으로 — 이렇게 쓰시면 보기 좋습니다.
+    </div>
+
+    <textarea id="${id}" rows="${f.rows||14}" ${req}
+      placeholder="${A(PH)}"></textarea>
+
+    <div class="layprev" id="${id}-prev"></div>
+  </div>`;
+}
+
+/* 글 쓰는 칸의 커서 자리에 글자를 끼워 넣습니다 */
+function layPut(ta, text, selLen){
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  ta.setRangeText(text, s, e, 'end');
+  if(selLen){
+    const end = s + text.length;
+    ta.setSelectionRange(end - selLen, end);
+  }
+  ta.focus();
+  ta.dispatchEvent(new Event('input', { bubbles:true }));
+}
+
+/* 줄 머리에 붙이는 표시 (## , > 등) */
+function layLine(ta, mark){
+  const v = ta.value, s = ta.selectionStart;
+  const head = v.lastIndexOf('\n', s - 1) + 1;
+  ta.setRangeText(mark, head, head, 'end');
+  ta.focus();
+  ta.dispatchEvent(new Event('input', { bubbles:true }));
+}
+
+/* [두단] … [끝] 처럼 덩어리로 감쌉니다 */
+function layWrap(ta, tag){
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.slice(s, e) || '여기에 글을 적습니다';
+  const txt = `\n[${tag}]\n${sel}\n[끝]\n`;
+  ta.setRangeText(txt, s, e, 'end');
+  ta.focus();
+  ta.dispatchEvent(new Event('input', { bubbles:true }));
+}
+
+function bindLayout(id){
+  const bar = document.querySelector(`.laybar[data-lay="${id}"]`);
+  const ta  = document.getElementById(id);
+  const pv  = document.getElementById(id + '-prev');
+  const hp  = document.getElementById(id + '-help');
+  if(!bar || !ta || bar.dataset.bound) return;
+  bar.dataset.bound = '1';
+
+  const render = () => { if(pv.classList.contains('on')) pv.innerHTML = HW.layoutHtml(ta.value); };
+
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+
+    if(b.dataset.act === 'prev'){
+      const on = pv.classList.toggle('on');
+      b.classList.toggle('on', on);
+      render();
+      return;
+    }
+    if(b.dataset.act === 'help'){
+      const on = hp.classList.toggle('on');
+      b.classList.toggle('on', on);
+      return;
+    }
+
+    switch(b.dataset.ins){
+      case 'h2':    layLine(ta, '## ');  break;
+      case 'h3':    layLine(ta, '### '); break;
+      case 'quote': layLine(ta, '> ');   break;
+      case 'hr':    layPut(ta, '\n---\n'); break;
+      case 'bold': {
+        const s = ta.selectionStart, e2 = ta.selectionEnd;
+        const sel = ta.value.slice(s, e2) || '굵게';
+        layPut(ta, `**${sel}**`, sel.length + 2);
+        break;
+      }
+      case 'img-left':  layPut(ta, '\n[사진 사진주소 왼쪽 | 사진 설명]\n',   21); break;
+      case 'img-right': layPut(ta, '\n[사진 사진주소 오른쪽 | 사진 설명]\n', 22); break;
+      case 'img-full':  layPut(ta, '\n[사진 사진주소 전체 | 사진 설명]\n',   21); break;
+      case 'video':     layPut(ta, '\n[영상 영상주소 | 영상 설명]\n',        18); break;
+      case 'cols2':  layWrap(ta, '두단'); break;
+      case 'cols3':  layWrap(ta, '세단'); break;
+      case 'lead':   layWrap(ta, '강조'); break;
+      case 'boxed':  layWrap(ta, '상자'); break;
+    }
+    render();
+  });
+
+  /* 사진을 바로 올려 그 자리에 넣습니다 */
+  const fileEl = bar.querySelector(`input[data-up="${id}"]`);
+  if(fileEl){
+    fileEl.addEventListener('change', async ev => {
+      const f = ev.target.files && ev.target.files[0];
+      if(!f) return;
+      HW.toast('올리는 중입니다…');
+      try{
+        const url = await HW.api.upload(f, 'journal');
+        const tag = HW.isVideo(url) ? '영상' : '사진';
+        const pos = tag === '사진' ? ' 전체' : '';
+        layPut(ta, `\n[${tag} ${url}${pos} | 사진 설명]\n`, 5);
+        render();
+        HW.okMsg('본문에 넣었습니다 — 위치와 설명을 고치세요');
+      }catch(err){ HW.errMsg(err); }
+      ev.target.value = '';
+    });
+  }
+
+  let t = null;
+  ta.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(render, 220);
+  });
+}
+
+/* 수정·초기화 뒤 미리보기를 다시 그립니다 */
+function layRefresh(key){
+  (DEFS[key].fields || []).forEach(f => {
+    if(f.t !== 'layout') return;
+    const ta = HW.qs(`#${key}--${f.k}`);
+    const pv = HW.qs(`#${key}--${f.k}-prev`);
+    if(ta && pv && pv.classList.contains('on')) pv.innerHTML = HW.layoutHtml(ta.value);
+  });
+}
+
+/* '이야기 글' 패널의 실을 곳 선택지 */
 let SERIES_NAME = {};
 async function fillSeriesOptions(){
   try{
@@ -1155,7 +1507,89 @@ async function fillSeriesOptions(){
   }catch(e){ HW.errMsg(e); }
 }
 
+/* =========================================================
+   3-2. 차 도감 — 카테고리 · 상태로 목록 좁히기
+   공개 페이지(tea.html)와 같은 기준을 씁니다.
+   ========================================================= */
+const TBASE = ['백차','녹차','청차','황차','홍차','흑차','보이차'];
+const TSTAT = [['전체','전체'],['unopened','미개봉'],['opened','개봉'],['archived','다 마심']];
+const TF = { cat:'전체', status:'전체', q:'' };
+
+function applyTeaFilter(rows){
+  const hasBase = names => names.some(n => TBASE.includes(n));
+  return (rows || []).filter(t => {
+    const names = t.catNames || [];
+    if(TF.cat !== '전체'){
+      if(TF.cat === '기타'){ if(hasBase(names)) return false; }
+      else if(!names.includes(TF.cat)) return false;
+    }
+    if(TF.status !== '전체' && t.status !== TF.status) return false;
+    if(TF.q){
+      const hay = `${t.name||''} ${t.name_hanja||''} ${t.origin||''} ${names.join(' ')}`.toLowerCase();
+      if(!hay.includes(TF.q)) return false;
+    }
+    return true;
+  });
+}
+
+function drawTeaFilter(){
+  const box = HW.qs('#teas-filter'); if(!box) return;
+  const rows = CACHE.teas || [];
+
+  const live = new Set();
+  rows.forEach(t => (t.catNames || []).forEach(n => live.add(n)));
+  const extra = [...live].filter(n => !TBASE.includes(n) && n !== '기타')
+                         .sort((a,b) => a.localeCompare(b));
+  const cats = ['전체', ...TBASE.filter(b => live.has(b)), ...extra, '기타'];
+
+  if(!cats.includes(TF.cat)) TF.cat = '전체';
+
+  box.innerHTML = `
+    <div class="tfrow">
+      <span class="tfl">카테고리</span>
+      ${cats.map(c => `<button type="button" class="tfb ${TF.cat===c?'on':''}"
+         data-tc="${A(c)}">${E(c)}</button>`).join('')}
+    </div>
+    <div class="tfrow">
+      <span class="tfl">상태</span>
+      ${TSTAT.map(s => `<button type="button" class="tfb ${TF.status===s[0]?'on':''}"
+         data-ts="${A(s[0])}">${E(s[1])}</button>`).join('')}
+      <input class="tfq" id="tf-q" placeholder="이름 · 다원 · 산지 검색"
+             value="${A(TF.q)}" autocomplete="off">
+      <span class="tfn" id="tf-n"></span>
+    </div>`;
+}
+
+function bindTeaFilter(){
+  const box = HW.qs('#teas-filter');
+  if(!box || box.dataset.bound) return;
+  box.dataset.bound = '1';
+
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-tc],[data-ts]'); if(!b) return;
+    if(b.dataset.tc !== undefined){
+      TF.cat = b.dataset.tc;
+      HW.qsa('[data-tc]', box).forEach(x => x.classList.toggle('on', x === b));
+    }else{
+      TF.status = b.dataset.ts;
+      HW.qsa('[data-ts]', box).forEach(x => x.classList.toggle('on', x === b));
+    }
+    renderList('teas');
+  });
+
+  let t = null;
+  box.addEventListener('input', e => {
+    if(e.target.id !== 'tf-q') return;
+    clearTimeout(t);
+    t = setTimeout(() => { TF.q = e.target.value.trim().toLowerCase(); renderList('teas'); }, 180);
+  });
+}
+
+/* =========================================================
+   3-3. 목록 불러오기 · 그리기
+   ========================================================= */
 const CACHE = {};
+
 async function loadList(key){
   const d = DEFS[key], box = HW.qs('#'+key+'-list');
   HW.loading(box);
@@ -1171,34 +1605,52 @@ async function loadList(key){
     }
     if (d.after) rows = d.after(rows);
     CACHE[key] = rows;
-    syncOrderDefault(key);                 /* ★ 새 등록 칸에 다음 번호 */
-    if (!rows.length) return HW.empty(box, `등록된 ${d.name}이(가) 없습니다.`);
-    box.innerHTML = rows.map(r=>{
-      const c = d.card(r);
-      const chips = (c.chips||[]).filter(Boolean)
-        .map(x=>`<span class="chip ${A(x[1]||'')}">${E(x[0]||'')}</span>`).join('');
-      const img = c.img && !HW.isVideo(c.img) && /^https?:|^assets\//.test(c.img)
-        ? `<img class="thumb" src="${A(c.img)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-      return `<div class="it"><div>
-          ${img}${chips}
-          <h4>${E(c.t||'')}</h4>
-          <div class="sub">${E(c.s||'')}</div>
-          <div class="bd">${E(c.b||'')}</div></div>
-        <div class="rowbtns">
-          <button type="button" class="b b-blue b-sm" data-act="edit" data-id="${A(r.id)}">수정</button>
-          ${d.noDel ? '' :
-            `<button type="button" class="b b-red b-sm" data-act="del" data-id="${A(r.id)}">삭제</button>`}
-        </div></div>`;
-    }).join('');
-
-    if (!box.dataset.bound){
-      box.dataset.bound = '1';
-      box.addEventListener('click', e => {
-        const b = e.target.closest('[data-act]'); if(!b) return;
-        b.dataset.act === 'edit' ? editRow(key, b.dataset.id) : delRow(key, b.dataset.id);
-      });
-    }
+    syncOrderDefault(key);
+    if (key==='teas'){ drawTeaFilter(); bindTeaFilter(); }
+    renderList(key);
   }catch(e){ HW.errMsg(e); HW.empty(box,'불러오지 못했습니다.'); }
+}
+
+function renderList(key){
+  const d = DEFS[key], box = HW.qs('#'+key+'-list');
+  let rows = CACHE[key] || [];
+  if (key === 'teas') rows = applyTeaFilter(rows);
+
+  const n = HW.qs('#tf-n');
+  if (key === 'teas' && n) n.textContent = `${rows.length}종`;
+
+  if (!rows.length){
+    HW.empty(box, key === 'teas' && (CACHE.teas || []).length
+      ? '조건에 맞는 차가 없습니다.'
+      : `등록된 ${d.name}이(가) 없습니다.`);
+    return;
+  }
+
+  box.innerHTML = rows.map(r=>{
+    const c = d.card(r);
+    const chips = (c.chips||[]).filter(Boolean)
+      .map(x=>`<span class="chip ${A(x[1]||'')}">${E(x[0]||'')}</span>`).join('');
+    const img = c.img && !HW.isVideo(c.img) && /^https?:|^assets\//.test(c.img)
+      ? `<img class="thumb" src="${A(c.img)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+    return `<div class="it"><div>
+        ${img}${chips}
+        <h4>${E(c.t||'')}</h4>
+        <div class="sub">${E(c.s||'')}</div>
+        <div class="bd">${E(c.b||'')}</div></div>
+      <div class="rowbtns">
+        <button type="button" class="b b-blue b-sm" data-act="edit" data-id="${A(r.id)}">수정</button>
+        ${d.noDel ? '' :
+          `<button type="button" class="b b-red b-sm" data-act="del" data-id="${A(r.id)}">삭제</button>`}
+      </div></div>`;
+  }).join('');
+
+  if (!box.dataset.bound){
+    box.dataset.bound = '1';
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if(!b) return;
+      b.dataset.act === 'edit' ? editRow(key, b.dataset.id) : delRow(key, b.dataset.id);
+    });
+  }
 }
 
 function editRow(key,id){
@@ -1216,10 +1668,11 @@ function editRow(key,id){
   });
   HW.qs(`#${key}-ttl`).textContent = `${d.name} 수정`;
   HW.qs(`#${key}-cancel`).style.display = 'block';
-  if (d.noNew){                                   /* ★ 입력칸 펼치기 */
+  if (d.noNew){
     const box  = HW.qs(`#${key}-box`);  if(box)  box.style.display  = 'block';
     const lock = HW.qs(`#${key}-lock`); if(lock) lock.style.display = 'none';
   }
+  layRefresh(key);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -1231,12 +1684,13 @@ function resetRow(key){
     const el = HW.qs(`#${key}--${f.k}`); if(!el||f.def===undefined) return;
     if (f.t==='bool') el.checked = !!f.def; else el.value = f.def;
   });
+  layRefresh(key);
 
-  if (d.noNew){                                   /* ★ 다시 접습니다 */
+  if (d.noNew){
     const box  = HW.qs(`#${key}-box`);  if(box)  box.style.display  = 'none';
     const lock = HW.qs(`#${key}-lock`); if(lock) lock.style.display = 'block';
     HW.qs(`#${key}-ttl`).textContent = `${d.name} 수정`;
-    return;                                        /* 자동 번호도 건드리지 않습니다 */
+    return;
   }
 
   HW.qs(`#${key}-ttl`).textContent = `새 ${d.name} 등록`;
@@ -1247,7 +1701,7 @@ function resetRow(key){
 async function saveRow(e,key){
   e.preventDefault();
   const d = DEFS[key], id = HW.qs(`#${key}--id`).value;
-    if (d.noNew && !id)
+  if (d.noNew && !id)
     return HW.toast(`${d.name}은(는) 새로 만들 수 없습니다. 목록에서 수정만 해 주세요`,'warn');
   const btn = e.target.querySelector('button.b-main');
   const data = {}; let cats = null;
@@ -1260,7 +1714,6 @@ async function saveRow(e,key){
     else if (f.t==='number') data[f.k] = el.value==='' ? null : Number(el.value);
     else                     data[f.k] = el.value.trim()==='' ? null : el.value;
   });
-  /* ★ 사용자가 적은 순서 번호를 기억해 둡니다 */
   const okey = orderKey(key);
   const want = okey ? data[okey] : null;
 
@@ -1281,7 +1734,6 @@ async function saveRow(e,key){
       if (!savedId) savedId = rows && rows[0] && rows[0].id;
     }
 
-    /* ★ 번호를 다시 매깁니다 (나머지 글이 1씩 밀리거나 당겨집니다) */
     await reorderRows(key, savedId, want);
 
     HW.okMsg(id ? '수정되었습니다' : '저장되었습니다');
@@ -1379,13 +1831,66 @@ async function saveAllValues(btn){
 
 /* =========================================================
    5. 일정
+   · 여러 날 이어지는 행사는 시작일부터 종료일까지 달력에 모두 표시합니다
+   · 구분은 목록에서 고르거나 직접 적을 수 있습니다
+   · 시작 시간은 마지막에 쓴 값이 다음 등록 때 자동으로 채워집니다
    ========================================================= */
-let SCH=[], cy=new Date().getFullYear(), cm=new Date().getMonth(), selD=HW.ymd(new Date());
+let SCH = [], CAL = {}, cy = new Date().getFullYear(), cm = new Date().getMonth();
+let selD = HW.ymd(new Date());
+
+const SCH_KINDS = ['normal','regular','special','notice','closed','기타'];
+const TIME_KEY  = 'hw-admin-last-time';
+
+function lastTime(){
+  try{ return localStorage.getItem(TIME_KEY) || ''; }catch(e){ return ''; }
+}
+function rememberTime(v){
+  try{ v ? localStorage.setItem(TIME_KEY, v) : localStorage.removeItem(TIME_KEY); }catch(e){}
+}
+
+/* 구분 — 직접 입력 칸 보이기 · 숨기기 */
+function syncKindBox(focus){
+  const sel = HW.qs('#sch-kind'), etc = HW.qs('#sch-kind-etc');
+  const on = sel.value === '__custom';
+  etc.style.display = on ? 'block' : 'none';
+  if(on && focus) etc.focus();
+}
+function kindValue(){
+  const sel = HW.qs('#sch-kind'), etc = HW.qs('#sch-kind-etc');
+  return sel.value === '__custom' ? (etc.value.trim() || 'normal') : sel.value;
+}
+function setKind(v){
+  const sel = HW.qs('#sch-kind'), etc = HW.qs('#sch-kind-etc');
+  const k = v || 'normal';
+  if(SCH_KINDS.includes(k)){ sel.value = k; etc.value = ''; }
+  else { sel.value = '__custom'; etc.value = k; }
+  syncKindBox(false);
+}
+HW.qs('#sch-kind').addEventListener('change', () => syncKindBox(true));
+
+/* 날짜별로 펼친 달력표를 만듭니다 */
+function buildCal(){
+  CAL = {};
+  SCH.forEach(s => {
+    const st = dOnly(s.date); if(!st) return;
+    let en = dOnly(s.end_date) || st;
+    if(en < st) en = st;
+    const a = new Date(st + 'T00:00:00'), b = new Date(en + 'T00:00:00');
+    if(isNaN(a) || isNaN(b)) return;
+    let guard = 0;
+    for(let d = new Date(a); d <= b && guard < 400; d.setDate(d.getDate() + 1), guard++){
+      (CAL[HW.ymd(d)] ||= []).push(s);
+    }
+  });
+}
+
 async function loadSch(){
-  try{ SCH = await HW.api.schedules(); }catch(e){ SCH=[]; }
+  try{ SCH = await HW.api.schedules(); }catch(e){ SCH = []; }
+  buildCal();
   drawCal(); drawDay();
 }
 function calMove(n){ cm+=n; if(cm>11){cm=0;cy++;} if(cm<0){cm=11;cy--;} drawCal(); }
+
 function drawCal(){
   HW.qs('#cal-title').textContent = `${cy}년 ${cm+1}월`;
   const first = new Date(cy,cm,1).getDay(), last = new Date(cy,cm+1,0).getDate();
@@ -1393,7 +1898,7 @@ function drawCal(){
   for(let i=0;i<first;i++) h += '<div class="cd empty"></div>';
   for(let d=1;d<=last;d++){
     const key = `${cy}-${String(cm+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const ev = SCH.filter(s=>s.date===key);
+    const ev = CAL[key] || [];
     h += `<div class="cd ${key===selD?'sel':''}" data-d="${key}">
             <div class="n">${d}</div>
             ${ev.map(e=>`<div class="ev" title="${A(e.title)}">${E(e.title)}</div>`).join('')}
@@ -1408,24 +1913,28 @@ function drawCal(){
     });
   }
 }
+
 function pickDay(k){
   const prev = HW.qs('#sch-date').value;
   const end  = HW.qs('#sch-end');
   selD = k;
   HW.qs('#sch-date').value = k;
-  /* ★ 종료일이 비었거나 '이전 시작일과 같던' 경우에만 따라옵니다 */
+  /* 종료일이 비었거나 이전 시작일과 같던 경우에만 따라옵니다 */
   if(end && (!end.value || end.value === prev)) end.value = k;
   drawCal(); drawDay();
 }
+
 function drawDay(){
   HW.qs('#sel-date').textContent = selD;
-  const ev = SCH.filter(s=>s.date===selD), box = HW.qs('#sel-list');
+  const ev = CAL[selD] || [], box = HW.qs('#sel-list');
   if(!ev.length){
     box.innerHTML = '<p style="color:var(--sumi);font-size:.85rem">등록된 일정이 없습니다.</p>';
     return;
   }
-  box.innerHTML = ev.map(s=>`
-    <div class="evrow">
+  box.innerHTML = ev.map(s=>{
+    const sd = dOnly(s.date), ed = dOnly(s.end_date);
+    const span = (ed && ed > sd) ? `${sd} ~ ${ed}` : '';
+    return `<div class="evrow">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
         <b style="font-family:var(--serif);color:var(--ink)">${E(s.title)}</b>
         <span style="display:flex;gap:6px;flex:none">
@@ -1433,9 +1942,11 @@ function drawDay(){
           <button type="button" class="b b-red  b-sm" data-sact="del"  data-id="${A(s.id)}">삭제</button></span>
       </div>
       <div style="font-size:.78rem;color:var(--sumi);margin-top:4px">
-        ${E(HW.hm(s.start_time))}${s.start_time&&s.location?' · ':''}${E(s.location||'')}</div>
+        ${E(HW.hm(s.start_time))}${s.start_time&&s.location?' · ':''}${E(s.location||'')}
+        ${span ? `<br>${E(span)}` : ''}</div>
       ${s.description?`<div style="font-size:.82rem;color:var(--ink-2);margin-top:6px;line-height:1.8">${HW.nl2br(s.description)}</div>`:''}
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   if(!box.dataset.bound){
     box.dataset.bound = '1';
@@ -1445,23 +1956,30 @@ function drawDay(){
     });
   }
 }
+
 function schNew(){ schReset(); HW.qs('#sch-date').value = selD; HW.qs('#sch-title').focus(); }
+
 function schEdit(id){
   const s = SCH.find(x=>String(x.id)===String(id)); if(!s) return;
   HW.qs('#sch-id').value=s.id; HW.qs('#sch-date').value=dOnly(s.date);
   HW.qs('#sch-end').value=dOnly(s.end_date) || dOnly(s.date);
-  HW.qs('#sch-time').value=s.start_time||'';
+  HW.qs('#sch-time').value=s.start_time ? String(s.start_time).slice(0,5) : '';
   HW.qs('#sch-title').value=s.title||''; HW.qs('#sch-loc').value=s.location||'';
-  HW.qs('#sch-desc').value=s.description||''; HW.qs('#sch-kind').value=s.kind||'normal';
+  HW.qs('#sch-desc').value=s.description||'';
+  setKind(s.kind);
   HW.qs('#sch-ttl').textContent='일정 수정'; HW.qs('#sch-cancel').style.display='block';
 }
+
 function schReset(){
   HW.qs('#sch-form').reset(); HW.qs('#sch-id').value='';
   HW.qs('#sch-date').value=selD;
-  HW.qs('#sch-end').value=selD;              /* ★ 종료일 기본 = 당일 */
+  HW.qs('#sch-end').value=selD;              /* 종료일 기본 = 당일 */
+  HW.qs('#sch-time').value=lastTime();       /* 마지막에 쓴 시작 시간 */
+  setKind('normal');
   HW.qs('#sch-ttl').textContent='일정 추가'; HW.qs('#sch-cancel').style.display='none';
 }
-/* ★ 시작일을 직접 고쳤을 때 — 종료일이 비었거나 더 빠르면 함께 맞춥니다 */
+
+/* 시작일을 직접 고쳤을 때 종료일을 함께 맞춥니다 */
 (function bindSchDate(){
   const d = HW.qs('#sch-date'), e = HW.qs('#sch-end');
   if(!d || !e) return;
@@ -1476,12 +1994,17 @@ async function schSave(e){
   const p = { date:HW.qs('#sch-date').value, end_date:HW.qs('#sch-end').value||null,
     start_time:HW.qs('#sch-time').value||null, title:HW.qs('#sch-title').value.trim(),
     location:HW.qs('#sch-loc').value.trim()||null,
-    description:HW.qs('#sch-desc').value.trim()||null, kind:HW.qs('#sch-kind').value };
+    description:HW.qs('#sch-desc').value.trim()||null, kind:kindValue() };
   if(p.end_date && p.end_date < p.date) return HW.toast('종료일이 시작일보다 빠릅니다','warn');
   if(id) p.id = id;
-  try{ await HW.api.save('schedules',p); HW.okMsg('저장되었습니다'); selD=p.date; schReset(); loadSch(); }
-  catch(err){ HW.errMsg(err); }
+  try{
+    await HW.api.save('schedules',p);
+    rememberTime(p.start_time);              /* 다음 등록 때 자동으로 채웁니다 */
+    HW.okMsg('저장되었습니다');
+    selD = p.date; schReset(); loadSch();
+  }catch(err){ HW.errMsg(err); }
 }
+
 async function schDel(id){
   if(!confirm('이 일정을 삭제할까요?')) return;
   try{ await HW.api.remove('schedules',id); HW.okMsg('삭제되었습니다'); loadSch(); }
@@ -1506,7 +2029,7 @@ async function loadJournal(){
       <div class="it"><div>
         <span class="chip red">대기</span><h4>${E(p.title)}</h4>
         <div class="sub">${E(p.author)} · ${E(HW.korDate(p.created_at))}${p.contact?' · '+E(p.contact):''}</div>
-        <div class="bd" style="-webkit-line-clamp:6">${E(p.body)}</div></div>
+        <div class="bd" style="-webkit-line-clamp:6">${E(HW.layoutPlain(p.body))}</div></div>
         <div class="rowbtns">
           <button type="button" class="b b-main b-sm" data-jact="pub"  data-id="${A(p.id)}">게재</button>
           <button type="button" class="b b-gray b-sm" data-jact="rej"  data-id="${A(p.id)}">반려</button>
@@ -1520,7 +2043,7 @@ async function loadJournal(){
           <input type="checkbox" class="jp-ck" value="${A(p.id)}" style="margin-right:6px">묶기 선택</label>
         <h4 style="margin-top:8px">${E(p.title)}</h4>
         <div class="sub">${E(p.author)} · ${p.issue_id?'호 편성됨':'미편성'}</div>
-        <div class="bd">${E(p.body)}</div></div>
+        <div class="bd">${E(HW.layoutPlain(p.body))}</div></div>
         <div class="rowbtns">
           <button type="button" class="b b-gray b-sm" data-jact="unpub" data-id="${A(p.id)}">게재 취소</button>
           <button type="button" class="b b-red  b-sm" data-jact="del" data-id="${A(p.id)}">삭제</button>
@@ -1535,7 +2058,7 @@ async function loadJournal(){
         const id = b.dataset.id;
         if(b.dataset.jact==='pub')        jpPublish(id);
         else if(b.dataset.jact==='rej')   jpReject(id);
-        else if(b.dataset.jact==='unpub') jpUnpublish(id);   /* ★ B-7 */
+        else if(b.dataset.jact==='unpub') jpUnpublish(id);
         else jpDelete(id);
       });
     });
@@ -1558,8 +2081,7 @@ async function assignChecked(){
   if(!iss)        return HW.toast('호를 먼저 선택해 주세요','warn');
   try{ HW.okMsg(await HW.api.assignIssue(ids, iss)); loadJournal(); }catch(e){HW.errMsg(e);}
 }
-/* ★ B-7 : '게재 취소' 는 반려가 아닙니다.
-   기존에는 같은 jpReject() 를 불러 "반려 사유를 적어주세요" 가 떴습니다. */
+/* 게재 취소는 반려가 아니라 심사 대기로 되돌리는 동작입니다 */
 async function jpUnpublish(id){
   if(!confirm('게재를 취소하고 심사 대기 상태로 되돌릴까요?\n글은 삭제되지 않습니다.')) return;
   try{
@@ -1575,7 +2097,7 @@ async function jpUnpublish(id){
 /* =========================================================
    7. 호 관리
    ========================================================= */
-let ISSUES = [];          /* ★ window._ISS 전역 제거 */
+let ISSUES = [];
 async function loadIssues(){
   const box = HW.qs('#is-list');
   try{
@@ -1635,8 +2157,7 @@ async function isDel(id){
 
 /* =========================================================
    8. 댓글
-   ★ B2 : content 만 select 하면 body 컬럼인 DB에서 내용이 비어 보였습니다.
-          '*' 로 바꿔 content / body 어느 쪽이든 표시됩니다.
+   content / body 어느 컬럼이든 내용을 찾아 보여 줍니다.
    ========================================================= */
 async function loadComments(){
   const box=HW.qs('#cm-list'); HW.loading(box);
@@ -1685,7 +2206,6 @@ async function cmDel(id){
 
 /* =========================================================
    9. 변경 이력 / 복원
-   ★ B3 : doRestore 인자에 따옴표가 없어 uuid 일 때 문법 오류가 났습니다.
    ========================================================= */
 const TNAME = {site_values:'사이트 값',intro_sections:'소개글',history:'연혁',rules:'회칙',
   popups:'공지 팝업',schedules:'일정',teas:'차',tea_map:'차 지도',tea_ware:'다구',

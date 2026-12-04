@@ -11,12 +11,8 @@
 <link rel="stylesheet" href="assets/css/common.css">
 <style>
   /* =========================================================
-     일정 — 먹녹 통일 · 풀와이드   v2
-     v2 변경점
-     ① 구 갈색 하드코딩 색 전면 제거 (A10)
-     ② 오늘 표시가 '숫자 줄 전체 녹색 바'가 되던 문제 복구
-     ③ 날짜 칸을 button 으로 바꾸고 키보드 이동 지원
-     ④ 보조 글자 명암비 보정 (--fog-2 → --sumi)
+     일정 — 먹녹 통일 · 풀와이드
+     왼쪽 달력에서 날짜를 누르면 오른쪽 칸에 그 날의 상세가 나옵니다.
      ========================================================= */
 
   .sch-wrap{width:100%;max-width:none;margin:0;padding:clamp(24px,3vw,56px) var(--pad) 70px}
@@ -38,7 +34,6 @@
     font-weight:400;color:var(--jade);line-height:1;letter-spacing:.04em}
   .m-name{font-family:var(--serif);font-size:clamp(.9rem,1.1vw,1.1rem);font-weight:400;
     color:var(--sumi);letter-spacing:.3em;text-transform:uppercase;line-height:1}
-  /* ★ --fog-2 는 크림 배경에서 흐렸습니다 */
   .y-txt{font-size:.74rem;color:var(--sumi);letter-spacing:.26em}
   .nav-btn{background:transparent;border:1px solid var(--line-2);width:42px;height:42px;
     border-radius:0;cursor:pointer;font-size:.9rem;color:var(--sumi);
@@ -59,7 +54,6 @@
     background:var(--cream-2)}
   .dname:last-child{border-right:none}
 
-  /* ★ button 으로 바뀌었으므로 기본 스타일을 지웁니다 */
   .day{aspect-ratio:1/.92;display:flex;flex-direction:column;cursor:pointer;
     background:var(--cream);font-family:inherit;color:inherit;
     border:none;border-bottom:1px solid var(--line);border-right:1px solid var(--line);
@@ -74,7 +68,7 @@
   .day.sun .num{color:var(--clay)}
   .day.sat .num{color:var(--jade)}
 
-  /* 일정 라벨 */
+  /* 날짜 칸 안의 일정 라벨 */
   .bdg{font-family:var(--serif);font-size:clamp(.68rem,.8vw,.82rem);font-weight:500;
     line-height:1.45;letter-spacing:.02em;
     text-align:left;word-break:keep-all;overflow:hidden;
@@ -97,7 +91,6 @@
     background:transparent;border:1px solid var(--line-2);color:var(--sumi);
     letter-spacing:.16em;margin-bottom:7px}
 
-  /* ★ 하드코딩 색을 대신하는 공통 안내문 */
   .msg{color:var(--sumi);font-size:.9rem;line-height:1.9}
 
   /* 다가오는 일정 */
@@ -121,7 +114,7 @@
     line-height:1.6}
   .up-m{font-size:.84rem;color:var(--sumi);margin-top:4px}
 
-    /* ★ 다가오는 일정 — 더 보기 */
+  /* 4건까지만 보이고 나머지는 접어 둡니다 */
   #up-more{display:none}
   #up-more.open{display:block}
   .up-toggle{width:100%;margin-top:14px;padding:13px;background:transparent;
@@ -131,11 +124,7 @@
   .up-toggle:hover{background:var(--jade);color:var(--ivory);border-color:var(--jade)}
   .up-toggle i{font-style:normal;font-size:.8rem}
 
-  /* =========================================================
-     common.css 호환 보정 (이 페이지 안에서만)
-     ① 오늘 표시 : 숫자 줄 전체가 아니라 '숫자 한 칸'만 칠합니다
-     ② 요일 머리 일/토 색
-     ========================================================= */
+  /* 공통 스타일이 이 페이지의 색을 덮지 않도록 되돌리는 보정입니다 */
   body .sch-wrap .day.today .num{background:transparent !important;color:var(--ink-2) !important}
   body .sch-wrap .day.today .num span{
     background:var(--jade) !important;color:var(--ivory) !important;border-radius:0 !important;
@@ -143,12 +132,10 @@
   body .sch-wrap .day.today.sun .num span{background:var(--clay) !important}
   body .sch-wrap .dname.sun{color:var(--clay) !important}
   body .sch-wrap .dname.sat{color:var(--jade) !important}
-    /* ★ B-3 : common.css 의 body .day .num{color:var(--ink-2)!important} 이
-     .day.sat .num 을 덮습니다. 일요일만 보정돼 있고 토요일이 빠져 있었습니다. */
   body .sch-wrap .day .num{color:var(--ink) !important;font-weight:700 !important}
   body .sch-wrap .day.sun .num{color:var(--clay) !important}
-  body .sch-wrap .bdg{font-weight:500 !important}
   body .sch-wrap .day.sat .num{color:var(--jade) !important}
+  body .sch-wrap .bdg{font-weight:500 !important}
   body .sch-wrap .up-item{background:transparent !important;border:none !important;
     border-bottom:1px solid var(--line) !important}
   body .sch-wrap .up-item:hover{background:transparent !important}
@@ -161,7 +148,7 @@
     .sch-head{padding:0 20px}
     .day{aspect-ratio:auto;min-height:clamp(62px,17.5vw,90px);padding:3px}
     .num{font-size:clamp(.72rem,2.6vw,.86rem);margin-bottom:3px}
-    /* ★ 4글자 이상 보이도록 줄이고, 5글자째부터 다음 줄로 넘깁니다(최대 2줄) */
+    /* 4글자 이상 보이도록 줄이고, 넘치면 두 줄까지 내려 씁니다 */
     .bdg{font-size:clamp(.54rem,2.35vw,.7rem);letter-spacing:-.01em;
       padding-left:3px;border-left-width:2px;line-height:1.25;margin-bottom:2px;
       white-space:normal;word-break:break-all;
@@ -169,7 +156,6 @@
     .m-num{font-size:2.2rem}
     .upcoming{padding:0 20px}
   }
-    /* 아주 좁은 화면(360px 이하)에서도 4글자는 지킵니다 */
   @media(max-width:400px){
     .day{padding:2px;min-height:60px}
     .bdg{font-size:.54rem;padding-left:2px;border-left-width:2px}
@@ -242,9 +228,13 @@ const A = HW.escAttr || HW.esc;
 
 const MN = ['January','February','March','April','May','June',
             'July','August','September','October','November','December'];
+
+/* 미리 정해진 구분 — [화면에 보일 글자, 색 클래스] */
 const KIND = { regular:['정기 모임','k-regular'], special:['특별 행사','k-special'],
                notice:['공지','k-notice'], closed:['휴무','k-closed'], normal:['',''] };
-const kOf = k => KIND[k] || KIND.normal;
+
+/* 집행부가 직접 입력한 구분은 적은 글자를 그대로 씁니다 */
+const kOf = k => KIND[k] || (k ? [String(k), ''] : KIND.normal);
 
 let SCH = [], MAP = {}, y = new Date().getFullYear(), m = new Date().getMonth(), sel = null;
 const TODAY = HW.ymd(new Date());
@@ -253,11 +243,8 @@ const TODAY = HW.ymd(new Date());
 const dOnly = v => v ? String(v).slice(0,10) : '';
 
 /* =========================================================
-   1. 여러 날 일정을 날짜별로 펼치기
-   ★ B12 : end_date 가 date 보다 빠르면 루프가 0회 돌아
-     그 일정이 달력에서 아예 사라졌습니다. 단일 날짜로 보정합니다.
-   ★ 잘못 입력된 end_date(예: 2099년)로 브라우저가 멈추지 않도록
-     400일 상한을 둡니다.
+   1. 여러 날 이어지는 일정을 날짜별로 펼칩니다
+   잘못 입력된 종료일로 브라우저가 멈추지 않도록 400일 상한을 둡니다.
    ========================================================= */
 function buildMap(){
   MAP = {};
@@ -265,7 +252,7 @@ function buildMap(){
     const start = dOnly(s.date);
     if(!start) return;
     let end = dOnly(s.end_date) || start;
-    if(end < start) end = start;                 /* ← 핵심 보정 */
+    if(end < start) end = start;
 
     const st = new Date(start + 'T00:00:00');
     const en = new Date(end   + 'T00:00:00');
@@ -337,9 +324,7 @@ function draw(){
 }
 
 /* =========================================================
-   3. 날짜 선택
-   ★ 기존에는 pick() 이 draw() 를 불러 달력 전체를 다시 만들었습니다.
-     이제 바뀐 칸만 class 를 토글합니다.
+   3. 날짜 선택 — 바뀐 칸만 다시 칠합니다
    ========================================================= */
 function pick(key){
   sel = key;
@@ -372,11 +357,8 @@ function pick(key){
 }
 
 /* =========================================================
-   4. 다가오는 일정
-   ★ date 가 null 인 행이 하나만 있어도
-     a.date.localeCompare 에서 전체 스크립트가 멈췄습니다.
+   4. 다가오는 일정 — 진행 중인 여러 날 행사도 함께 셉니다
    ========================================================= */
-/* ★ 다가오는 일정 — 4건만 보이고 나머지는 접어 둡니다 */
 let UP_OPEN = false;
 
 function upHtml(s){
@@ -412,7 +394,7 @@ function drawUp(){
     return;
   }
 
-  const head = rows.slice(0, 4);          /* 기본 노출 4건 */
+  const head = rows.slice(0, 4);
   const rest = rows.slice(4);
 
   box.innerHTML =
@@ -437,7 +419,7 @@ function jump(date){
 }
 
 /* =========================================================
-   5. 이벤트 (인라인 onclick 제거)
+   5. 이벤트
    ========================================================= */
 HW.qs('#prevM').addEventListener('click', () => move(-1));
 HW.qs('#nextM').addEventListener('click', () => move(1));
@@ -472,7 +454,6 @@ HW.qs('#days').addEventListener('keydown', e => {
     pick(cells[n].dataset.d);
     return;
   }
-  /* 달 경계 */
   move(n < 0 ? -1 : 1);
   const next = HW.qsa('.day[data-d]', HW.qs('#days'));
   if(!next.length) return;

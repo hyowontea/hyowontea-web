@@ -11,12 +11,7 @@
 <link rel="stylesheet" href="assets/css/common.css">
 <style>
   /* =========================================================
-     index 전용 — 山水畵 톤  v2
-     v2 변경점
-     ① SCROLL 버튼 클릭 불가 수정 (pointer-events)
-     ② 04 INVITATION 섹션을 .bg-dark 로 전환 → 글자색 토큰 정상화
-     ③ 캔버스 리사이즈가 모바일에서 과도하게 재실행되던 문제
-     ④ 보조 글자 명암비 보정
+     index 전용 — 山水畵 톤
      ========================================================= */
 
   /* ---------- 히어로 ---------- */
@@ -34,7 +29,7 @@
   .hero-grid{position:absolute;inset:0;z-index:3;pointer-events:none;
     background-image:radial-gradient(rgba(233,228,214,.045) 1px,transparent 1px);
     background-size:28px 28px}
-  /* 십자 기준선 */
+  /* 화면 가운데를 지나는 십자 기준선 */
   .hero-cross::before,.hero-cross::after{
     content:'';position:absolute;background:rgba(233,228,214,.05);z-index:3;pointer-events:none}
   .hero-cross::before{left:50%;top:0;bottom:0;width:1px}
@@ -44,12 +39,9 @@
   .hero-inner{position:relative;z-index:10;text-align:center;pointer-events:none;padding:0 20px;
     text-shadow:0 2px 20px rgba(22,37,30,.6)}
 
-  /* 로고 타이포 — 프레임 안 2단 (가운데 가로선 없음)
-     ★ 기준 글자 크기를 .logomark 한 곳에만 두고,
-       여백·자간은 전부 em(글자 크기 배수)으로 적습니다.
-       → 글자가 줄면 박스도 정확히 같은 비율로 줄어듭니다. */
+  /* 로고 타이포 — 글자 크기를 바꾸면 테두리 박스도 같은 비율로 따라옵니다 */
   .logomark{
-    --lm-size:clamp(2.1rem,4.2vw,4.4rem);   /* 글자 크기 — 여기만 고치면 박스 전체가 따라옵니다 */
+    --lm-size:clamp(2.1rem,4.2vw,4.4rem);   /* 글자 크기 */
     --lm-ls:.3em;                            /* 자간 */
     --lm-px:.74em;                           /* 좌우 여백 */
     --lm-py:.46em;                           /* 위아래 여백 */
@@ -64,20 +56,20 @@
     text-align:center;
 
     padding:var(--lm-py) var(--lm-px);
-    /* 자간 보정 : 마지막 글자 뒤에도 자간이 붙어 오른쪽만 넓어 보이는 것을 빼 줍니다 */
+    /* 마지막 글자 뒤 자간만큼 오른쪽을 줄여 좌우 균형을 맞춥니다 */
     padding-right:calc(var(--lm-px) - var(--lm-ls));
   }
   .logomark .lm{
     font-family:var(--serif);
     font-weight:300;
     color:var(--ivory);
-    font-size:1em;                 /* ★ .logomark 의 크기를 그대로 물려받습니다 */
+    font-size:1em;
     letter-spacing:var(--lm-ls);
   }
 
   .hero-name{
     margin-top:clamp(24px,2.8vw,42px);font-size:.74rem;letter-spacing:.52em;
-    color:#b6c2b5;text-transform:uppercase;padding-left:.52em;   /* ★ 6.4:1 */
+    color:#b6c2b5;text-transform:uppercase;padding-left:.52em;
   }
   .hero-slogan{
     margin-top:18px;font-family:var(--serif);font-weight:300;
@@ -86,14 +78,12 @@
   }
   .hero-slogan b{color:var(--gold);font-weight:400}
 
-  /* ---------- SCROLL ----------
-     ★ v1 버그 : .scrolldown 전체에 pointer-events:none 이 걸려
-       <a> 를 눌러도 반응하지 않았습니다. 앵커만 되살립니다. */
+  /* ---------- SCROLL ---------- */
   .scrolldown{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
     z-index:11;text-align:center;pointer-events:auto;display:block;
     padding:0 18px 0;text-decoration:none}
   .scrolldown span{display:block;font-size:.68rem;letter-spacing:.44em;
-    color:#8d9b8c;padding-left:.44em;transition:color .25s}      /* ★ 4.85:1 */
+    color:#8d9b8c;padding-left:.44em;transition:color .25s}
   .scrolldown:hover span{color:var(--ivory)}
   .scrolldown i{display:block;width:1px;height:clamp(40px,5vh,70px);margin:12px auto 0;
     background:linear-gradient(to bottom,rgba(182,194,181,.8),rgba(182,194,181,0));
@@ -104,10 +94,6 @@
     56%{transform:scaleY(1);transform-origin:bottom}
     100%{transform:scaleY(0);transform-origin:bottom}}
 
-  .hero-hint{position:absolute;left:var(--pad);bottom:34px;z-index:11;
-    font-size:.68rem;letter-spacing:.2em;color:#8d9b8c;pointer-events:none}  /* ★ */
-
-
   /* ---------- 공통 큰 제목 ---------- */
   .big{font-family:var(--serif);font-weight:400;letter-spacing:.1em;line-height:1.5;
     font-size:clamp(1.55rem,2.8vw,2.75rem)}
@@ -117,7 +103,7 @@
   /* ---------- 01 소개 3단 ---------- */
   .intro-img{width:100%;height:clamp(150px,11vw,210px);object-fit:cover;
     margin-bottom:26px;filter:saturate(.8) brightness(.95)}
-      /* ★ 모바일 : 인라인 style 로 박힌 3열을 세로 1열로 되돌립니다 */
+  /* 모바일에서는 3열을 세로 1열로 되돌립니다 */
   @media(max-width:1100px){
     #intro .col3{grid-template-columns:1fr !important;gap:30px}
     #intro .col3 > *{padding:26px 0 0 !important;border-left:none !important;
@@ -164,7 +150,7 @@
   .jr-more:hover{background:var(--ivory);color:var(--jade);border-color:var(--ivory)}
   .jr-msg{padding:22px 0;color:#8d9b8c;font-size:.88rem}
 
-    /* ---------- 04 초대 (축소판) ---------- */
+  /* ---------- 04 초대 ---------- */
   .section.inv-sec{padding:clamp(44px,5vw,80px) var(--pad)}
   .inv-sec .sec-no{margin-bottom:16px}
   .inv-sec .big{font-size:clamp(1.3rem,2.1vw,2rem)}
@@ -181,7 +167,7 @@
   .facts dt{font-size:.66rem;letter-spacing:.26em;color:#8d9b8c;margin-bottom:8px}
   .facts dd{font-family:var(--serif);font-size:clamp(.9rem,1.05vw,1.08rem);
     color:var(--ivory);font-weight:400;letter-spacing:.06em;line-height:1.5}
-    
+
   @media(max-width:1100px){
     .arc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .jr-wrap{grid-template-columns:1fr;gap:44px}
@@ -196,7 +182,6 @@
     .facts > div{padding:20px 0 0;border-left:none;border-top:1px solid var(--jade-line)}
     .facts > div:first-child{border-top:none;padding-top:22px}
     .inv-acts .btn{width:100%}
-    .hero-hint{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     .scrolldown i{animation:none;transform:scaleY(1)}
@@ -228,9 +213,6 @@
       </p>
     </div>
 
-
-
-    <!-- ★ pointer-events 복구 : 이제 실제로 눌립니다 -->
     <a class="scrolldown" href="#philosophy" aria-label="아래 내용 보기">
       <span>SCROLL</span><i aria-hidden="true"></i>
     </a>
@@ -311,15 +293,13 @@
           <span class="card-cta" id="cnt-ware">사용법 보기</span>
         </div>
       </a>
-
-
     </div>
   </section>
 
-  <!-- ===================== 03 / JOURNAL & SCHEDULE ===================== -->
+  <!-- ===================== 03 / STORY & SCHEDULE ===================== -->
   <section class="section bg-dark alt dotgrid">
     <div class="bracket">
-    <div class="sec-no">03 &nbsp;/&nbsp; STORY &amp; SCHEDULE</div>
+      <div class="sec-no">03 &nbsp;/&nbsp; STORY &amp; SCHEDULE</div>
       <h2 class="serif" style="font-weight:300;color:var(--ivory);letter-spacing:.08em;
           line-height:1.65;font-size:clamp(1.35rem,2.4vw,2.3rem);
           margin-bottom:clamp(32px,4vw,58px);max-width:24em">
@@ -346,10 +326,7 @@
     </div>
   </section>
 
-  <!-- ===================== 04 / INVITATION =====================
-       ★ v1 버그 : class="section" + 인라인 배경이라 어두운 면 토큰이
-         적용되지 않아 보조 글자가 거의 보이지 않았습니다.
-         bg-dark 클래스를 붙여 해결합니다. -->
+  <!-- ===================== 04 / INVITATION ===================== -->
   <section class="section bg-dark inv-sec">
     <div class="sec-no">04 &nbsp;/&nbsp; INVITATION</div>
 
@@ -390,21 +367,19 @@ const E = HW.esc;
 const A = HW.escAttr || HW.esc;
 const dOnly = v => v ? String(v).slice(0,10) : '';
 
-/* ---------- 1. 히어로 배경 (DB: site_values['hero.media']) ---------- */
+/* ---------- 1. 히어로 배경 (집행부 → 사이트 값 → hero.media) ---------- */
 (async () => {
   const box = document.getElementById('heroMedia');
   let url = '';
   try { url = (await HW.api.values())['hero.media'] || ''; } catch (e) {}
-  if (!url) url = 'assets/img/hero.jpg';      // 없으면 딥그린 바탕만 남습니다
+  if (!url) url = 'assets/img/hero.jpg';        /* 없으면 딥그린 바탕만 남습니다 */
   box.innerHTML = HW.media(url, 'hero-bg', '', '효원다회');
   const el = box.firstElementChild;
-  if (el) {
-    /* ★ 이미지뿐 아니라 영상 로드 실패도 처리합니다 */
-    el.addEventListener('error', () => el.remove());
-  }
+  if (el) el.addEventListener('error', () => el.remove());
 })();
 
-/* ---------- 2. 찻물 번짐 캔버스 ---------- */
+/* ---------- 2. 찻물 번짐 캔버스 ----------
+   누르면 덮개가 번지듯 걷히고, 한 번 더 누르면 다시 덮입니다. */
 (() => {
   const cv = document.getElementById('effectCanvas'); if (!cv) return;
   const ctx = cv.getContext('2d'), FILL = '#16251e';
@@ -422,8 +397,8 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
   function resize(){
     const w = cv.parentElement.offsetWidth;
     const h = cv.parentElement.offsetHeight;
-    /* ★ 모바일 주소창이 접히고 펴질 때마다 높이가 몇 px 흔들립니다.
-       그때마다 초기화되지 않도록 의미 있는 변화일 때만 반영합니다. */
+    /* 휴대폰 주소창이 접히고 펴질 때마다 초기화되지 않도록
+       의미 있는 크기 변화일 때만 다시 그립니다 */
     if (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 80) return;
     lastW = w; lastH = h;
     cv.width = w; cv.height = h;
@@ -444,7 +419,6 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
       else { busy = false; done(); }
     })();
   }
-  
 
   function hit(clientX, clientY){
     if (busy) return;
@@ -462,20 +436,18 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
   resize();
 })();
 
-/* ---------- 3. 01 소개글 → 一 二 三 3단 (DB: intro_sections) ----------
-   ★ v1 버그 : s.subtitle 컬럼은 intro_sections 에 없습니다.
-     그래서 `s.subtitle || s.title` 폴백이 작동해 번호줄과 h3 에
-     같은 제목이 두 번 찍혔습니다. 번호줄은 번호 + 영문 소제목만 둡니다. */
+/* ---------- 3. 01 소개글 — 一 二 三 3단 ----------
+   번호줄에는 번호와 소제목(eyebrow)만 들어갑니다. */
 (async () => {
   const box = document.getElementById('intro');
   const NUM = ['一','二','三','四','五','六'];
 
   function col(s, i){
     const img  = s.image_url ? HW.media(s.image_url, 'intro-img', '', s.title) : '';
-    /* ★ 줄바꿈은 살리고, 한 줄 안의 연속 공백만 정리합니다 */
+    /* 줄바꿈은 살리고, 한 줄 안의 연속 공백만 정리합니다 */
     const body = String(s.content || '')
-      .replace(/\r\n?/g, '\n')        /* 윈도우 줄바꿈 통일 */
-      .replace(/[ \t]+/g, ' ')        /* 가로 공백만 한 칸으로 */
+      .replace(/\r\n?/g, '\n')
+      .replace(/[ \t]+/g, ' ')
       .replace(/[ \t]*\n[ \t]*/g, '\n')
       .trim();
     const en   = (s.eyebrow || '').trim();
@@ -489,7 +461,7 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
       <p>${HW.nl2br(body)}</p>
     </div>`;
   }
-  
+
   try{
     const rows = await HW.api.intro('index');
 
@@ -501,8 +473,8 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
       return;
     }
 
-    const list = rows.slice(0, 3);          // 3개까지 3단으로
-    const rest = rows.slice(3);             // 넘치면 아래에 이어서
+    const list = rows.slice(0, 3);
+    const rest = rows.slice(3);
 
     box.innerHTML =
       `<div class="col3" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))">
@@ -519,7 +491,7 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
   }
 })();
 
-/* ---------- 4. 茶書 카드 개수 ---------- */
+/* ---------- 4. 茶書 카드에 등록 개수 표시 ---------- */
 (async () => {
   const set = (id, txt) => {
     const el = document.getElementById(id);
@@ -527,32 +499,46 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
   };
   try{
     const [tea, map, ware] = await Promise.all([
-      HW.sb.from('teas').select('id',       { count:'exact', head:true }),
-      HW.sb.from('tea_map').select('id',    { count:'exact', head:true }),
-      HW.sb.from('tea_ware').select('id',   { count:'exact', head:true })
+      HW.sb.from('teas').select('id',     { count:'exact', head:true }),
+      HW.sb.from('tea_map').select('id',  { count:'exact', head:true }),
+      HW.sb.from('tea_ware').select('id', { count:'exact', head:true })
     ]);
-    set('cnt-tea',   `${tea.count   || 0}종 · 도감 보기`);
-    set('cnt-map',   `${map.count   || 0}곳 · 지도 보기`);
-    set('cnt-ware',  `${ware.count  || 0}점 · 사용법 보기`);
-  }catch(e){ /* 실패 시 기본 문구 유지 */ }
+    set('cnt-tea',  `${tea.count  || 0}종 · 도감 보기`);
+    set('cnt-map',  `${map.count  || 0}곳 · 지도 보기`);
+    set('cnt-ware', `${ware.count || 0}점 · 사용법 보기`);
+  }catch(e){ /* 실패하면 기본 문구를 그대로 둡니다 */ }
 })();
 
-/* ---------- 5. 다가오는 일정 4건 (DB: schedules) ---------- */
+/* ---------- 5. 다가오는 일정 4건 ----------
+   오늘 이후에 끝나는 일정을 모두 포함하므로,
+   여러 날 이어지는 행사는 진행 중에도 계속 보입니다.
+   구분은 미리 정해진 것 외에 집행부가 직접 적은 값도 그대로 나옵니다. */
 (async () => {
   const box = document.getElementById('schedulePreview');
   const KIND = { regular:'정기 모임', special:'특별 행사',
                  notice:'공지', closed:'휴무', normal:'' };
+  const today = HW.ymd(new Date());
+
   try{
-    const rows = (await HW.api.schedules(HW.ymd(new Date()))).slice(0, 4);
+    const all = await HW.api.schedules();
+    const rows = (all || [])
+      .filter(s => {
+        const sd = dOnly(s.date); if(!sd) return false;
+        const ed = dOnly(s.end_date);
+        return (ed && ed > sd ? ed : sd) >= today;
+      })
+      .sort((a,b) => dOnly(a.date).localeCompare(dOnly(b.date)))
+      .slice(0, 4);
+
     if (!rows.length){
       box.innerHTML = '<p class="jr-msg">예정된 일정이 없습니다.</p>';
       return;
     }
+
     box.innerHTML = rows.map(s => {
-      /* ★ date 컬럼이 timestamp 여도 안전하게 자릅니다 */
-      const d = new Date(dOnly(s.date) + 'T00:00:00');
+      const d  = new Date(dOnly(s.date) + 'T00:00:00');
       const ok = !isNaN(d);
-      const k  = KIND[s.kind] || '';
+      const k  = (KIND[s.kind] !== undefined) ? KIND[s.kind] : (s.kind || '');
       const meta = [HW.hm(s.start_time), s.location].filter(Boolean).join(' · ');
       return `<div class="pitem">
         <div class="pd">
@@ -569,10 +555,8 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
   }
 })();
 
-/* ---------- 6. 최근 이야기 4건 (DB: journal_public) ----------
-   ★ api.js 의 posts() 는 sort_order 를 1순위로 정렬하기 때문에
-     "최근 글"이 최신순이 아닐 수 있습니다. (api.js 수정 전 임시 방어)
-     여기서는 날짜 기준으로 다시 정렬한 뒤 4건만 보여줍니다. */
+/* ---------- 6. 최근 이야기 4건 ----------
+   목록은 표시 순서 기준으로 오므로, 여기서는 날짜 기준으로 다시 정렬합니다. */
 (async () => {
   const box = document.getElementById('journalPreview');
   try{
@@ -592,8 +576,7 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
       const ok  = d && !isNaN(d);
       const dd  = ok ? String(d.getDate()).padStart(2,'0')    : '—';
       const mm  = ok ? String(d.getMonth()+1).padStart(2,'0') : '';
-      return `<button type="button" class="pitem click"
-                   data-id="${A(p.id)}">
+      return `<button type="button" class="pitem click" data-id="${A(p.id)}">
         <div class="pd"><b>${dd}</b><span>${mm ? mm + '月' : ''}</span></div>
         <div>
           <div class="pk">${E(p.series_name || '이야기')}</div>
@@ -602,7 +585,6 @@ const dOnly = v => v ? String(v).slice(0,10) : '';
         </div></button>`;
     }).join('');
 
-    /* ★ 인라인 onclick 제거 → 위임 방식 (id 에 따옴표가 섞여도 안전) */
     box.addEventListener('click', e => {
       const b = e.target.closest('.pitem.click'); if(!b) return;
       location.href = 'journal-post.html?id=' + encodeURIComponent(b.dataset.id);
