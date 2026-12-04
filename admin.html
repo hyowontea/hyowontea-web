@@ -1319,16 +1319,20 @@ function fieldHtml(key,f){
    · 단추를 누르면 글 쓰는 칸에 표시가 끼워집니다
    · 미리보기를 켜면 실제 지면 모양으로 바로 확인됩니다
    · 아무 표시도 쓰지 않으면 평범한 문단 글이 됩니다
+
+   ★ 단추가 넣는 표시는 단추에 적힌 글자와 똑같습니다
+     ([2단]·[3단]·[머리글]·[박스]). 예전 표기인 [두단]·[세단]·
+     [강조]·[상자] 로 적힌 글도 그대로 동작합니다.
    ========================================================= */
 function layoutFieldHtml(key, f, id, req){
   const PH =
-    '[강조]\n' +
+    '[머리글]\n' +
     '한 해의 첫 찻자리를 열었습니다.\n' +
     '[끝]\n\n' +
     '## 봄을 기다리며\n' +
     '[사진 https://예시.jpg 오른쪽 | 동아리방의 개완]\n' +
     '본문을 적습니다. 사진 옆으로 글이 자연스럽게 흘러갑니다.\n\n' +
-    '[두단]\n' +
+    '[2단]\n' +
     '글이 길 때는 이렇게 두 단으로 나누면 신문처럼 촘촘해집니다.\n' +
     '[끝]';
 
@@ -1348,11 +1352,13 @@ function layoutFieldHtml(key, f, id, req){
       <button type="button" class="layb" data-ins="video">영상</button>
       <label class="layb">사진 올려 넣기
         <input type="file" accept="image/*,video/*" hidden data-up="${id}"></label>
-      <span class="laysep" aria-hidden="true"></span>
+      <button type="button" class="layb" data-ins="side-left">사진＋글 ◀</button>
+      <button type="button" class="layb" data-ins="side-right">사진＋글 ▶</button>
+        <span class="laysep" aria-hidden="true"></span>
       <button type="button" class="layb" data-ins="cols2">2단</button>
       <button type="button" class="layb" data-ins="cols3">3단</button>
       <button type="button" class="layb" data-ins="lead">머리글</button>
-      <button type="button" class="layb" data-ins="boxed">상자</button>
+      <button type="button" class="layb" data-ins="boxed">박스</button>
       <span class="laysep" aria-hidden="true"></span>
       <button type="button" class="layb" data-act="prev">미리보기</button>
       <button type="button" class="layb" data-act="help">적는 법</button>
@@ -1360,16 +1366,19 @@ function layoutFieldHtml(key, f, id, req){
 
     <div class="layhelp" id="${id}-help">
       <b>표시를 쓰지 않으면</b> 지금까지처럼 평범한 글로 나옵니다. 필요한 곳에만 쓰세요.<br>
+      표시는 <b>그 줄에 혼자</b> 있어야 합니다. 글을 같은 줄에 붙이면 인식되지 않습니다.<br>
       <code>## 소제목</code> · <code>### 작은 제목</code> · <code>---</code> 구분선 ·
       <code>&gt; 인용문</code> · <code>**굵게**</code><br>
       <code>[사진 주소 오른쪽 | 설명]</code> — 왼쪽 · 오른쪽은 <b>글이 사진 옆을 감쌉니다.</b>
       전체 · 가운데도 쓸 수 있습니다.<br>
       <code>[영상 주소 | 설명]</code> — 유튜브 주소나 올린 mp4를 넣습니다.<br>
-      <code>[두단]</code> … <code>[끝]</code> — 사이의 글이 신문처럼 두 단으로 흐릅니다
-      (<code>[세단]</code>도 가능).<br>
-      <code>[강조]</code> … <code>[끝]</code> 큰 머리글 ·
-      <code>[상자]</code> … <code>[끝]</code> 테두리 상자<br>
-      <b>글이 짧으면</b> 강조 + 사진 전체로 시원하게, <b>길면</b> 두 단으로 — 이렇게 쓰시면 보기 좋습니다.
+      <code>[2단]</code> … <code>[끝]</code> — 사이의 글이 신문처럼 두 단으로 흐릅니다
+      (<code>[3단]</code>도 가능).<br>
+      <code>[머리글]</code> … <code>[끝]</code> 큰 머리글 ·
+      <code>[박스]</code> … <code>[끝]</code> 테두리 상자<br>
+      예전에 쓰시던 <code>[두단]</code> <code>[세단]</code> <code>[강조]</code>
+      <code>[상자]</code> 도 그대로 동작합니다.<br>
+      <b>글이 짧으면</b> 머리글 + 사진 전체로 시원하게, <b>길면</b> 2단으로 — 이렇게 쓰시면 보기 좋습니다.
     </div>
 
     <textarea id="${id}" rows="${f.rows||14}" ${req}
@@ -1379,13 +1388,16 @@ function layoutFieldHtml(key, f, id, req){
   </div>`;
 }
 
-/* 글 쓰는 칸의 커서 자리에 글자를 끼워 넣습니다 */
-function layPut(ta, text, selLen){
+/* 글 쓰는 칸의 커서 자리에 글자를 끼워 넣습니다
+   ★ 세 번째 인자는 '선택해 둘 글자'입니다.
+     예전처럼 길이 숫자를 세지 않으므로, 넣은 문구를 고쳐도
+     엉뚱한 자리가 잡히지 않습니다. */
+function layPut(ta, text, token){
   const s = ta.selectionStart, e = ta.selectionEnd;
   ta.setRangeText(text, s, e, 'end');
-  if(selLen){
-    const end = s + text.length;
-    ta.setSelectionRange(end - selLen, end);
+  if(token){
+    const i = text.indexOf(token);
+    if(i >= 0) ta.setSelectionRange(s + i, s + i + token.length);
   }
   ta.focus();
   ta.dispatchEvent(new Event('input', { bubbles:true }));
@@ -1400,12 +1412,30 @@ function layLine(ta, mark){
   ta.dispatchEvent(new Event('input', { bubbles:true }));
 }
 
-/* [두단] … [끝] 처럼 덩어리로 감쌉니다 */
+/* [2단] … [끝] 처럼 덩어리로 감쌉니다
+   고른 글이 없으면 임시 문구를 넣고 그 부분을 선택해 둡니다 */
 function layWrap(ta, tag){
   const s = ta.selectionStart, e = ta.selectionEnd;
-  const sel = ta.value.slice(s, e) || '여기에 글을 적습니다';
+  const had = e > s;
+  const sel = had ? ta.value.slice(s, e) : '여기에 글을 적습니다';
   const txt = `\n[${tag}]\n${sel}\n[끝]\n`;
   ta.setRangeText(txt, s, e, 'end');
+  if(!had){
+    const i = txt.indexOf(sel);
+    if(i >= 0) ta.setSelectionRange(s + i, s + i + sel.length);
+  }
+  ta.focus();
+  ta.dispatchEvent(new Event('input', { bubbles:true }));
+}
+
+/* [사진왼쪽] 사진칸 + 글칸 을 한 번에 깔아 줍니다 */
+function laySide(ta, tag){
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.slice(s, e) || '사진 옆에 들어갈 글을 적습니다';
+  const txt = `\n[${tag}]\n[사진 사진주소 | 사진 설명]\n${sel}\n[끝]\n`;
+  ta.setRangeText(txt, s, e, 'end');
+  const i = txt.indexOf('사진주소');          /* 주소 자리만 잡아 둡니다 */
+  if(i >= 0) ta.setSelectionRange(s + i, s + i + 4);
   ta.focus();
   ta.dispatchEvent(new Event('input', { bubbles:true }));
 }
@@ -1443,17 +1473,20 @@ function bindLayout(id){
       case 'bold': {
         const s = ta.selectionStart, e2 = ta.selectionEnd;
         const sel = ta.value.slice(s, e2) || '굵게';
-        layPut(ta, `**${sel}**`, sel.length + 2);
+        layPut(ta, `**${sel}**`, sel);
         break;
       }
-      case 'img-left':  layPut(ta, '\n[사진 사진주소 왼쪽 | 사진 설명]\n',   21); break;
-      case 'img-right': layPut(ta, '\n[사진 사진주소 오른쪽 | 사진 설명]\n', 22); break;
-      case 'img-full':  layPut(ta, '\n[사진 사진주소 전체 | 사진 설명]\n',   21); break;
-      case 'video':     layPut(ta, '\n[영상 영상주소 | 영상 설명]\n',        18); break;
-      case 'cols2':  layWrap(ta, '두단'); break;
-      case 'cols3':  layWrap(ta, '세단'); break;
-      case 'lead':   layWrap(ta, '강조'); break;
-      case 'boxed':  layWrap(ta, '상자'); break;
+      /* ★ 주소 자리만 선택되므로 바로 붙여넣으시면 됩니다 */
+      case 'img-left':  layPut(ta, '\n[사진 사진주소 왼쪽 | 사진 설명]\n',   '사진주소'); break;
+      case 'img-right': layPut(ta, '\n[사진 사진주소 오른쪽 | 사진 설명]\n', '사진주소'); break;
+      case 'img-full':  layPut(ta, '\n[사진 사진주소 전체 | 사진 설명]\n',   '사진주소'); break;
+      case 'video':     layPut(ta, '\n[영상 영상주소 | 영상 설명]\n',        '영상주소'); break;
+      case 'cols2':  layWrap(ta, '2단');   break;
+      case 'cols3':  layWrap(ta, '3단');   break;
+      case 'lead':   layWrap(ta, '머리글'); break;
+      case 'boxed':  layWrap(ta, '박스');   break;
+      case 'side-left':  laySide(ta, '사진왼쪽');   break;
+      case 'side-right': laySide(ta, '사진오른쪽'); break;
     }
     render();
   });
@@ -1469,7 +1502,8 @@ function bindLayout(id){
         const url = await HW.api.upload(f, 'journal');
         const tag = HW.isVideo(url) ? '영상' : '사진';
         const pos = tag === '사진' ? ' 전체' : '';
-        layPut(ta, `\n[${tag} ${url}${pos} | 사진 설명]\n`, 5);
+        /* 설명 자리를 잡아 두어 곧바로 고쳐 쓰실 수 있습니다 */
+        layPut(ta, `\n[${tag} ${url}${pos} | 사진 설명]\n`, '사진 설명');
         render();
         HW.okMsg('본문에 넣었습니다 — 위치와 설명을 고치세요');
       }catch(err){ HW.errMsg(err); }

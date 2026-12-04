@@ -11,12 +11,10 @@
 <link rel="stylesheet" href="assets/css/common.css">
 <style>
   /* =========================================================
-     내 투고 확인  v2
-     v2 변경점
-     ① 상태 배지 class 를 .st → .pst 로 (공통 CSS 카드 규칙과 충돌)
-     ② 비밀번호 자동 잠금 추가
-     ③ 쓰이지 않던 api 보강 코드 삭제
-     ④ 모달 포커스 가둠·복귀, 자체 확인창
+     내 투고 확인  v3
+     v2 : 상태 배지 .st → .pst / 자동 잠금 / 모달 포커스 가둠
+     v3 : 요약을 HW.layoutPlain 으로 — 조판 표시([2단] 등)가
+          투고자 화면에 글자로 보이던 것을 걷어냅니다
      ========================================================= */
 
   .pagehead{background:var(--jade-d);padding:clamp(60px,7vw,110px) var(--pad) clamp(38px,4.2vw,66px);
@@ -69,8 +67,7 @@
   /* ★ 공통 CSS 의 목록 카드 규칙(.st)과 겹치지 않도록 이름을 바꿨습니다 */
   .pst{display:inline-block;font-size:.62rem;letter-spacing:.2em;padding:4px 11px;
     margin-bottom:12px;border:1px solid var(--line-2);color:var(--sumi);background:transparent}
-    /* 기존 : .pst.wait{border-color:var(--gold);color:var(--gold)} */
-  /* ★ B-5 : --gold 는 어두운 면 전용입니다. 크림 배경에서 2.3:1 로
+  /* ★ --gold 는 어두운 면 전용입니다. 크림 배경에서 2.3:1 로
      거의 안 읽혔습니다. 밝은 면용 --gold-d(4.6:1) 로 바꿉니다. */
   .pst.wait{border-color:var(--gold-d);color:var(--gold-d)}
 
@@ -196,7 +193,9 @@
       <div class="fg">
         <label for="e-body">본문 *</label>
         <textarea id="e-body" rows="14" required></textarea>
-        <div class="hint">줄바꿈은 그대로 반영됩니다. 심사 대기 중인 글만 수정할 수 있습니다.</div>
+        <div class="hint">줄바꿈은 그대로 반영됩니다. 심사 대기 중인 글만 수정할 수 있습니다.<br>
+          <b>[2단]</b>·<b>[사진 …]</b> 같은 조판 표시가 들어 있다면 그대로 두세요.
+          게재될 때 지면 모양으로 바뀝니다.</div>
       </div>
       <button type="submit" class="sbtn" id="e-btn">저장하기</button>
     </form>
@@ -241,8 +240,8 @@ let lockTimer = null, lastFocus = null, askResolve = null;
 
 /* =========================================================
    1. 자동 잠금
-   ★ v1 은 PW 를 평문으로 무기한 들고 있었습니다.
-     화면을 켜둔 채 자리를 비우면 남이 그대로 수정·철회할 수 있습니다.
+   화면을 켜둔 채 자리를 비우면 남이 그대로 수정·철회할 수 있어
+   일정 시간이 지나면 비밀번호를 지우고 잠급니다.
    ========================================================= */
 function touch(){
   if(!PW) return;
@@ -293,8 +292,7 @@ HW.qs('#gate-form').addEventListener('submit', async e => {
 
 /* =========================================================
    3. 다시 불러오기
-   ★ v1 버그 : 실패해도 ROWS 를 그대로 둬서
-     이미 철회한 글이 화면에 계속 남아 있었습니다.
+   실패해도 ROWS 를 그대로 두면 이미 철회한 글이 화면에 남습니다.
    ========================================================= */
 async function reload(){
   if(!PW) return;
@@ -309,10 +307,18 @@ async function reload(){
 
 /* =========================================================
    4. 그리기
+   ★ 요약은 한 줄 요약(summary)을 먼저 쓰고, 없으면 본문에서 뽑습니다.
+     본문에 적힌 조판 표시(## , [2단], [사진 …])는 HW.layoutPlain 이
+     걷어내므로 사람이 읽을 문장만 남습니다.
    ========================================================= */
+function plain(src){
+  if(HW.layoutPlain) return HW.layoutPlain(src);
+  return String(src || '').replace(/\s+/g, ' ').trim();   /* 옛 ui.js 대비 */
+}
+
 function excerpt(p){
-  const src = p.body || p.content || p.summary || '';
-  return String(src).replace(/\s+/g,' ').trim().slice(0,140);
+  const src = p.summary || p.body || p.content || '';
+  return plain(src).slice(0, 140);
 }
 
 function draw(){
