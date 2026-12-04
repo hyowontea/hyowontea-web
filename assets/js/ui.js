@@ -1,8 +1,28 @@
 /* =========================================================
    assets/js/ui.js — 효원다회 화면 공통 도구
+   v6  2026-12-04
+   ─────────────────────────────────────────────────────────
+   v6 새로 들어간 것
+   ★ 사진과 글을 좌우로 나누는 칸
+       [사진왼쪽] … [끝]   [사진오른쪽] … [끝]
+       (별칭 : [좌우] [우좌] [나란히] [영상왼쪽] [영상오른쪽])
+       · 블록 안의 [사진 …] [영상 …] 줄 → 미디어 칸
+       · 나머지 글                      → 반대편 글 칸
+       · 폭 조절 : [사진왼쪽 좁게] · [사진왼쪽 넓게]
+       · 이 칸에 필요한 CSS 는 이 파일이 스스로 심습니다.
+         (페이지 CSS 를 고치지 않아도 바로 나옵니다)
+
+   v5 에서 이어오는 것
+   · 조판 정규식에 백슬래시-대괄호를 쓰지 않습니다
+     (복사 과정에서 $$ 로 바뀌던 문제가 구조적으로 사라집니다)
+   · [2단] [3단] [박스] [머리글] ↔ [두단] [세단] [상자] [강조] 모두 인식
+   · [끝] : 공백 섞여도 인식 · 짝 없으면 버림 · 없으면 자동으로 닫기
+   · HW.VER 로 올바른 파일인지 바로 확인
    ========================================================= */
 (function (global) {
   'use strict';
+
+  const VER = 'ui-6';
 
   /* ---------- 기본 ---------- */
   const qs  = (s, r) => (r || document).querySelector(s);
@@ -187,20 +207,83 @@
   /* =========================================================
      신문식 조판 — 본문에 적은 표시를 보고 배치를 잡습니다
 
-     ## 소제목            ### 작은 제목
-     ---                  가로 구분선
-     > 문장               인용문
-     **굵게**             굵은 글씨
-     [사진 주소 오른쪽 | 설명]      왼쪽 · 오른쪽 · 전체 · 가운데
+     ## 소제목              ### 작은 제목
+     ---                    가로 구분선
+     > 문장                 인용문
+     **굵게**               굵은 글씨
+     [사진 주소 오른쪽 | 설명]   왼쪽 · 오른쪽 · 전체 · 가운데
      [영상 주소 | 설명]
-     [두단] … [끝]        [세단] … [끝]
-     [강조] … [끝]        [상자] … [끝]
+     [2단] … [끝]           [3단] … [끝]
+     [머리글] … [끝]        [박스] … [끝]
+     [사진왼쪽] … [끝]      [사진오른쪽] … [끝]   ← v6
 
-     표시를 하나도 안 쓰면 평범한 문단 글로 나옵니다.
+     · 표시는 반드시 그 줄에 혼자 있어야 합니다.
+     · 표시를 하나도 쓰지 않으면 평범한 문단 글이 됩니다.
+
+     ※ 정규식의 여는 대괄호는 [[] , 닫는 대괄호는 맨 ] 로 적었습니다.
+       백슬래시를 쓰지 않아 어떤 경로로 복사해도 깨지지 않습니다.
      ========================================================= */
-  const LAY_POS  = { '왼쪽':'left', '오른쪽':'right', '전체':'full', '가운데':'center' };
-  const LAY_BOX  = { '두단':'cols cols2', '세단':'cols cols3',
-                     '강조':'lead',       '상자':'boxed' };
+  const LAY_POS = { '왼쪽':'left', '오른쪽':'right', '전체':'full', '가운데':'center' };
+
+  /* 버튼 글자(2단·3단·박스)와 예전 표기(두단·세단·상자)를 모두 받습니다 */
+  const LAY_BOX = {
+    '두단':'hw-cols cols2', '2단':'hw-cols cols2', '이단':'hw-cols cols2',
+    '세단':'hw-cols cols3', '3단':'hw-cols cols3', '삼단':'hw-cols cols3',
+    '강조':'hw-lead',  '머리글':'hw-lead',  '리드':'hw-lead',
+    '상자':'hw-boxed', '박스':'hw-boxed'
+  };
+
+  const BOX_WORDS  = '두단|2단|이단|세단|3단|삼단|강조|머리글|리드|상자|박스';
+  const END_WORDS  = '끝|END|end';
+  const SIDE_WORDS = '사진왼쪽|사진오른쪽|영상왼쪽|영상오른쪽|좌우|우좌|나란히';
+
+  const RE_BOX  = new RegExp('^[[]\\s*(' + BOX_WORDS + ')\\s*]$');
+  const RE_END  = new RegExp('^[[]\\s*(' + END_WORDS + ')\\s*]$');
+  const RE_SIDE = new RegExp('^[[]\\s*(' + SIDE_WORDS + ')(?:\\s+(좁게|넓게))?\\s*]$');
+  const RE_FIG  = new RegExp(
+    '^[[](사진|이미지|영상)\\s+(\\S+)' +
+    '(?:\\s+(왼쪽|오른쪽|전체|가운데))?\\s*' +
+    '(?:[|]\\s*([^\\n]*?))?]$');
+
+  /* 요약(평문)용 — 표시 줄은 통째로 걷어냅니다 */
+  const RE_PLAIN_FIG = new RegExp('[[](사진|이미지|영상)[^\\n]*?]', 'g');
+  const RE_PLAIN_TAG = /^[ \t]*[[][^\n]*?][ \t]*$/gm;
+
+  /* ---------------------------------------------------------
+     좌우 칸에 필요한 스타일 — 한 번만 심습니다
+     페이지 CSS 보다 나중에 들어가므로 같은 무게의 규칙을 이깁니다.
+     --------------------------------------------------------- */
+  function layStyle(){
+    if (!document.head || document.getElementById('hw-lay-style')) return;
+    const st = document.createElement('style');
+    st.id = 'hw-lay-style';
+    st.textContent = `
+      .hw-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+        gap:clamp(18px,2.4vw,40px);align-items:start;clear:both;
+        margin:clamp(22px,2.6vw,38px) 0}
+      .hw-side.narrow{grid-template-columns:minmax(0,.58fr) minmax(0,1fr)}
+      .hw-side.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+      .hw-side.rev.narrow{grid-template-columns:minmax(0,1fr) minmax(0,.58fr)}
+      .hw-side.rev.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+      .hw-side-media,.hw-side-text{min-width:0}
+      .hw-side-media{display:flex;flex-direction:column;gap:clamp(12px,1.4vw,20px)}
+      .hw-side.rev .hw-side-media{order:2}
+      .hw-side.rev .hw-side-text{order:1}
+      .hw-side-media .hw-fig{float:none !important;width:100% !important;
+        margin:0 !important;clear:none !important}
+      .hw-side-media .hw-fig img,
+      .hw-side-media .hw-fig video{width:100%;display:block}
+      .hw-side-text > *:first-child{margin-top:0 !important}
+      .hw-side-text > *:last-child{margin-bottom:0 !important}
+      .hw-side + .hw-side{margin-top:clamp(14px,1.6vw,24px)}
+      @media(max-width:768px){
+        .hw-side,.hw-side.narrow,.hw-side.wide,
+        .hw-side.rev.narrow,.hw-side.rev.wide{grid-template-columns:1fr !important}
+        .hw-side.rev .hw-side-media{order:1}
+        .hw-side.rev .hw-side-text{order:2}
+      }`;
+    document.head.appendChild(st);
+  }
 
   /* 문단 안쪽 꾸밈 */
   function layInline(t){
@@ -221,6 +304,8 @@
   }
 
   function layoutHtml(src, nested){
+    layStyle();
+
     const lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
     let out = '', para = [], quote = [], box = null;
 
@@ -230,25 +315,67 @@
       out += `<blockquote>${quote.map(layInline).join('<br>')}</blockquote>`; quote = []; } };
     const flushAll   = () => { flushQuote(); flushPara(); };
 
-    const closeBox = () => {
-      const cls   = LAY_BOX[box.type] || '';
-      const inner = nested ? esc(box.lines.join('\n')).replace(/\n/g,'<br>')
-                           : layoutHtml(box.lines.join('\n'), true);
-      out += `<div class="hw-${cls.split(' ')[0]} ${cls}">${inner}</div>`;
+    /* 안쪽 글을 한 단계만 더 해석합니다 (끝없이 겹치는 것을 막습니다) */
+    const inner = arr => nested
+      ? esc(arr.join('\n')).replace(/\n/g, '<br>')
+      : layoutHtml(arr.join('\n'), true);
+
+    /* [2단] [박스] 같은 덩어리 */
+    const closeBlock = () => {
+      const cls = LAY_BOX[box.type] || 'hw-boxed';
+      out += `<div class="${cls}">${inner(box.lines)}</div>`;
       box = null;
     };
+
+    /* [사진왼쪽] 같은 좌우 칸 */
+    const closeSide = () => {
+      const rev  = /오른쪽|우좌/.test(box.type);
+      const size = box.size === '좁게' ? ' narrow'
+                 : box.size === '넓게' ? ' wide' : '';
+      const figs = [], rest = [];
+
+      box.lines.forEach(raw => {
+        const f = raw.trim().match(RE_FIG);
+        /* 칸 안에서는 왼쪽·오른쪽 지정을 무시하고 칸을 가득 채웁니다 */
+        if(f) figs.push(layFigure(f[1], f[2], null, (f[4] || '').trim()));
+        else  rest.push(raw);
+      });
+
+      const text = inner(rest);
+
+      /* 사진을 한 장도 안 넣었으면 그냥 한 칸 글로 둡니다 */
+      out += figs.length
+        ? `<div class="hw-side${rev ? ' rev' : ''}${size}">` +
+          `<div class="hw-side-media">${figs.join('')}</div>` +
+          `<div class="hw-side-text">${text}</div></div>`
+        : text;
+      box = null;
+    };
+
+    const closeBox = () => { box.kind === 'side' ? closeSide() : closeBlock(); };
 
     for(const raw of lines){
       const l = raw.trim();
 
+      /* 덩어리 안에 있는 동안은 [끝] 만 봅니다 */
       if(box){
-        if(l === '[끝]') closeBox();
+        if(RE_END.test(l)) closeBox();
         else box.lines.push(raw);
         continue;
       }
 
-      const open = l.match(/^$$(두단|세단|강조|상자)$$$/);
-      if(open){ flushAll(); box = { type:open[1], lines:[] }; continue; }
+      const side = l.match(RE_SIDE);
+      if(side){
+        flushAll();
+        box = { kind:'side', type:side[1], size:side[2] || '', lines:[] };
+        continue;
+      }
+
+      const open = l.match(RE_BOX);
+      if(open){ flushAll(); box = { kind:'block', type:open[1], lines:[] }; continue; }
+
+      /* 짝 없는 [끝] 은 글자로 남기지 않고 버립니다 */
+      if(RE_END.test(l)) continue;
 
       if(!l){ flushAll(); continue; }
 
@@ -265,24 +392,24 @@
 
       if(l[0] === '>'){ flushPara(); quote.push(l.slice(1).trim()); continue; }
 
-      const f = l.match(/^$$(사진|영상)\s+(\S+)(?:\s+(왼쪽|오른쪽|전체|가운데))?\s*(?:\|\s*([\s\S]*?))?$$$/);
+      const f = l.match(RE_FIG);
       if(f){ flushAll(); out += layFigure(f[1], f[2], f[3], (f[4] || '').trim()); continue; }
 
       flushQuote();
       para.push(l);
     }
 
-    if(box) closeBox();
+    if(box) closeBox();          /* [끝] 을 안 적었어도 알아서 닫습니다 */
     flushAll();
-    return out || `<p>${esc('')}</p>`;
+    return out;
   }
 
   /* 목록 요약용 — 표시 기호를 걷어낸 평문 */
   function layoutPlain(src){
     return String(src || '')
       .replace(/\r\n?/g, '\n')
-      .replace(/$$(사진|영상)\s+\S+[^$$]*$$/g, ' ')
-      .replace(/^\s*$$(두단|세단|강조|상자|끝)$$\s*$/gm, ' ')
+      .replace(RE_PLAIN_FIG, ' ')
+      .replace(RE_PLAIN_TAG, ' ')
       .replace(/^\s*#{2,3}\s*/gm, '')
       .replace(/^\s*>\s?/gm, '')
       .replace(/^\s*(-{3,}|_{3,})\s*$/gm, ' ')
@@ -293,6 +420,7 @@
 
   global.HW = global.HW || {};
   Object.assign(global.HW, {
+    VER,
     qs, qsa, esc, escAttr, nl2br, isVideo, media, embed, isEmbeddable, ytId,
     ymd, korDate, hm,
     applyValues, initValues, drawer,
