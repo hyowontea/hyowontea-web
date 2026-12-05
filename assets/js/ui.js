@@ -1,28 +1,30 @@
 /* =========================================================
    assets/js/ui.js — 효원다회 화면 공통 도구
-   v6  2026-12-04
+   v7  2026-12-05
    ─────────────────────────────────────────────────────────
-   v6 새로 들어간 것
-   ★ 사진과 글을 좌우로 나누는 칸
-       [사진왼쪽] … [끝]   [사진오른쪽] … [끝]
-       (별칭 : [좌우] [우좌] [나란히] [영상왼쪽] [영상오른쪽])
-       · 블록 안의 [사진 …] [영상 …] 줄 → 미디어 칸
-       · 나머지 글                      → 반대편 글 칸
-       · 폭 조절 : [사진왼쪽 좁게] · [사진왼쪽 넓게]
-       · 이 칸에 필요한 CSS 는 이 파일이 스스로 심습니다.
-         (페이지 CSS 를 고치지 않아도 바로 나옵니다)
+   v7 변경점 — 알림(토스트)을 조용하게
+   ★ 짙은 녹색 상자 · 테두리 · 그림자를 모두 없앴습니다.
+     한지색 바탕에 글자만 얹은 얇은 쪽지로 바뀝니다.
+   ★ 솟아오르는 거리를 10px → 4px 로, 시간을 .25s → .4s 로
+     늘려 '튀어나오는' 느낌을 없앴습니다.
+   ★ 머무는 시간 : 알림 1.6초 · 주의 2.8초 · 오류 3.4초
+   ★ 같은 말이 연달아 오면 쌓지 않고 시간만 늘립니다.
+     한 번에 최대 두 개까지만 남습니다.
+   ★ 성공 알림은 소리 없이 지나가도 되는 것이므로
+     글자색을 본문과 같은 먹색으로 두고, 왼쪽 3px 선으로만
+     구분합니다. (오류는 흙빛)
+   ★ 자리를 옮기고 싶으면 아래 TOAST_AT 한 줄만 고치면 됩니다.
 
-   v5 에서 이어오는 것
+   v6 에서 이어오는 것
+   · [사진왼쪽] … [끝] 좌우 칸 조판
    · 조판 정규식에 백슬래시-대괄호를 쓰지 않습니다
-     (복사 과정에서 $$ 로 바뀌던 문제가 구조적으로 사라집니다)
-   · [2단] [3단] [박스] [머리글] ↔ [두단] [세단] [상자] [강조] 모두 인식
-   · [끝] : 공백 섞여도 인식 · 짝 없으면 버림 · 없으면 자동으로 닫기
+   · [2단] [3단] [박스] [머리글] ↔ [두단] [세단] [상자] [강조]
    · HW.VER 로 올바른 파일인지 바로 확인
    ========================================================= */
 (function (global) {
   'use strict';
 
-  const VER = 'ui-6';
+  const VER = 'ui-7';
 
   /* ---------- 기본 ---------- */
   const qs  = (s, r) => (r || document).querySelector(s);
@@ -112,39 +114,148 @@
     document.body.style.overflow = d.classList.contains('open') ? 'hidden' : '';
   }
 
-  /* ---------- 토스트 (alert 대체) ---------- */
-  let toastBox;
-  function toast(msg, type) {
-    if (!toastBox) {
-      toastBox = document.createElement('div');
-      toastBox.id = 'hw-toast-box';
-      toastBox.setAttribute('role', 'status');
-      toastBox.setAttribute('aria-live', 'polite');
-      document.body.appendChild(toastBox);
+  /* =========================================================
+     알림 — 조용한 쪽지
+     ─────────────────────────────────────────────────────────
+     쓰는 법은 전과 같습니다.
+       HW.okMsg('저장되었습니다')
+       HW.toast('노출 기간을 확인해 주세요', 'warn')
+       HW.errMsg(err)
+
+     자리를 옮기고 싶으시면 TOAST_AT 만 고치세요.
+       'bottom-center' · 'bottom-right' · 'bottom-left'
+     (차 도감·다구 페이지는 오른쪽 아래에 떠 있는 단추가 있어
+      기본값을 가운데로 두었습니다)
+     ========================================================= */
+  const TOAST_AT = 'bottom-center';
+
+  const TOAST_MS = { '': 1600, ok: 1600, warn: 2800, err: 3400 };
+  const TOAST_MAX = 2;                 /* 한 번에 남는 최대 개수 */
+
+  let toastBox = null;
+
+  function toastInit() {
+    if (toastBox && document.body.contains(toastBox)) return true;
+    if (!document.body) return false;
+
+    if (!document.getElementById('hw-toast-style')) {
       const st = document.createElement('style');
+      st.id = 'hw-toast-style';
       st.textContent = `
-        #hw-toast-box{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
-          z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;}
-        .hw-toast{background:#1e3028;color:#f2eee3;padding:13px 24px;border-radius:0;
-          border:1px solid rgba(233,228,214,.35);
-          font-size:.9rem;font-weight:500;letter-spacing:.04em;
-          box-shadow:0 10px 30px rgba(22,37,30,.28);
-          opacity:0;transform:translateY(10px);transition:all .25s;max-width:90vw;}
-        .hw-toast.show{opacity:1;transform:translateY(0);}
-        .hw-toast.err{background:#6e2320;border-color:rgba(255,224,220,.35);color:#fff3f1;}
-        .hw-toast.warn{background:#6b4a16;border-color:rgba(255,240,214,.35);color:#fff6e6;}`;
+        #hw-toast-box{
+          position:fixed; z-index:9999; display:flex; flex-direction:column;
+          gap:5px; pointer-events:none;
+          padding:0 0 clamp(14px,2.2vw,26px);
+          max-width:min(90vw,460px);
+        }
+        #hw-toast-box.at-bottom-center{
+          left:50%; bottom:0; transform:translateX(-50%); align-items:center;
+        }
+        #hw-toast-box.at-bottom-right{
+          right:clamp(14px,2.2vw,28px); bottom:0; align-items:flex-end;
+        }
+        #hw-toast-box.at-bottom-left{
+          left:clamp(14px,2.2vw,28px); bottom:0; align-items:flex-start;
+        }
+
+        /* 상자가 아니라 '한지 쪽지' 로 보이게 합니다.
+           테두리·그림자·둥근 모서리 모두 없습니다. */
+        .hw-toast{
+          pointer-events:auto;
+          display:flex; align-items:flex-start; gap:9px;
+          padding:7px 14px 7px 11px;
+          background:rgba(242,238,227,.88);
+          -webkit-backdrop-filter:saturate(1.1) blur(7px);
+          backdrop-filter:saturate(1.1) blur(7px);
+          border:none; border-radius:0; box-shadow:none;
+          font-family:inherit; font-size:.78rem; font-weight:400;
+          letter-spacing:.05em; line-height:1.7;
+          color:#3c443c;
+          text-align:left; word-break:keep-all;
+          opacity:0; transform:translateY(4px);
+          transition:opacity .4s ease, transform .4s ease;
+        }
+        /* 종류 표시는 왼쪽 3px 선 하나로만 */
+        .hw-toast::before{
+          content:''; flex:none; width:3px; align-self:stretch;
+          min-height:1.1em; background:#1e3028; opacity:.45;
+        }
+        .hw-toast.show{ opacity:1; transform:translateY(0) }
+        .hw-toast.gone{ opacity:0; transform:translateY(-2px) }
+
+        .hw-toast.warn{ color:#6f5f32 }
+        .hw-toast.warn::before{ background:#7a6836; opacity:.8 }
+        .hw-toast.err{ color:#7d5236 }
+        .hw-toast.err::before{ background:#8a5a3c; opacity:.9 }
+
+        @media(max-width:768px){
+          #hw-toast-box{ max-width:calc(100vw - 32px) }
+          .hw-toast{ font-size:.76rem; padding:7px 12px 7px 10px }
+        }
+        @media (prefers-reduced-motion:reduce){
+          .hw-toast{ transition:opacity .15s linear }
+          .hw-toast,.hw-toast.show,.hw-toast.gone{ transform:none }
+        }`;
       document.head.appendChild(st);
     }
-    const el = document.createElement('div');
-    el.className = 'hw-toast ' + (type || '');
-    el.textContent = msg;
-    toastBox.appendChild(el);
-    requestAnimationFrame(() => el.classList.add('show'));
-    setTimeout(() => {
-      el.classList.remove('show');
-      setTimeout(() => el.remove(), 300);
-    }, type === 'err' ? 3800 : 2400);
+
+    toastBox = document.createElement('div');
+    toastBox.id = 'hw-toast-box';
+    toastBox.className = 'at-' + TOAST_AT;
+    toastBox.setAttribute('role', 'status');
+    toastBox.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toastBox);
+    return true;
   }
+
+  function toastRemove(el) {
+    if (!el || el.dataset.gone) return;
+    el.dataset.gone = '1';
+    el.classList.remove('show');
+    el.classList.add('gone');
+    setTimeout(() => el.remove(), 420);
+  }
+
+  function toast(msg, type) {
+    const text = (msg === null || msg === undefined) ? '' : String(msg).trim();
+    if (!text) return;
+    if (!toastInit()) return;
+
+    const kind = (type === 'err' || type === 'warn') ? type : '';
+    const life = TOAST_MS[kind] || TOAST_MS[''];
+
+    /* 같은 말이 또 오면 새로 띄우지 않고 시간만 늘립니다 */
+    const same = Array.prototype.find.call(
+      toastBox.children,
+      el => !el.dataset.gone && el.dataset.msg === text && el.dataset.kind === kind
+    );
+    if (same) {
+      clearTimeout(Number(same.dataset.timer));
+      same.dataset.timer = String(setTimeout(() => toastRemove(same), life));
+      return;
+    }
+
+    const el = document.createElement('div');
+    el.className = 'hw-toast ' + kind;
+    el.dataset.msg = text;
+    el.dataset.kind = kind;
+    el.textContent = text;
+    toastBox.appendChild(el);
+
+    /* 너무 많이 쌓이지 않게 오래된 것부터 치웁니다 */
+    const live = Array.prototype.filter.call(toastBox.children, x => !x.dataset.gone);
+    while (live.length > TOAST_MAX) toastRemove(live.shift());
+
+    requestAnimationFrame(() => el.classList.add('show'));
+    el.dataset.timer = String(setTimeout(() => toastRemove(el), life));
+
+    /* 눌러서 바로 닫을 수도 있습니다 */
+    el.addEventListener('click', () => {
+      clearTimeout(Number(el.dataset.timer));
+      toastRemove(el);
+    });
+  }
+
   const okMsg  = m => toast(m, '');
   const errMsg = e => toast((e && e.message) ? e.message : String(e), 'err');
 
@@ -160,16 +271,17 @@
 
   /* ---------- 파일 업로드 input 연결 ----------
      <input type="file" onchange="HW.pickFile(this,'tea-img','tea')">
+     (집행부 화면은 data-upto 방식으로 바뀌었지만 이 함수는 그대로 씁니다)
   --------------------------------------------- */
   async function pickFile(input, targetId, folder) {
     const f = input && input.files && input.files[0];
     if (!f) return;
     const url = document.getElementById(targetId);
     if (!url) { errMsg(new Error('입력칸을 찾지 못했습니다 (' + targetId + ')')); return; }
-    toast('업로드 중입니다…');
+    toast('올리는 중…');
     try {
       url.value = await global.HW.api.upload(f, folder);
-      okMsg('업로드 완료 — 저장을 눌러주세요');
+      okMsg('올렸습니다 — 저장을 눌러주세요');
     } catch (e) { errMsg(e); }
     input.value = '';
   }
@@ -215,7 +327,7 @@
      [영상 주소 | 설명]
      [2단] … [끝]           [3단] … [끝]
      [머리글] … [끝]        [박스] … [끝]
-     [사진왼쪽] … [끝]      [사진오른쪽] … [끝]   ← v6
+     [사진왼쪽] … [끝]      [사진오른쪽] … [끝]
 
      · 표시는 반드시 그 줄에 혼자 있어야 합니다.
      · 표시를 하나도 쓰지 않으면 평범한 문단 글이 됩니다.
@@ -251,7 +363,6 @@
 
   /* ---------------------------------------------------------
      좌우 칸에 필요한 스타일 — 한 번만 심습니다
-     페이지 CSS 보다 나중에 들어가므로 같은 무게의 규칙을 이깁니다.
      --------------------------------------------------------- */
   function layStyle(){
     if (!document.head || document.getElementById('hw-lay-style')) return;
@@ -298,10 +409,22 @@
       : (isVideo(url)
           ? `<video src="${escAttr(url)}" controls playsinline preload="metadata"></video>`
           : `<img src="${escAttr(url)}" alt="${escAttr(cap || '')}"
-                  loading="lazy" onerror="this.remove()">`);
+                  loading="lazy" data-hwfb>`);
     return `<figure class="hw-fig hw-fig-${p}">${box}` +
            (cap ? `<figcaption>${layInline(cap)}</figcaption>` : '') + `</figure>`;
   }
+
+  /* 본문 사진이 깨지면 그 자리만 비웁니다
+     (태그 안에 onerror 를 적지 않기 위해 한 번만 걸어 둡니다) */
+  function bindFigFallback(){
+    document.addEventListener('error', e => {
+      const el = e.target;
+      if (el && el.tagName === 'IMG' && el.hasAttribute('data-hwfb')) el.remove();
+    }, true);
+  }
+  if (document.readyState === 'loading')
+       document.addEventListener('DOMContentLoaded', bindFigFallback);
+  else bindFigFallback();
 
   function layoutHtml(src, nested){
     layStyle();
