@@ -4,21 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>다구 사용법 — 효원다회(曉原茶會)</title>
-<meta name="description" content="개완·자사호·숙우 등 전통 다구의 이름과 올바른 사용 순서를 안내합니다.">
+<meta name="description" content="개완·자사호·숙우 등 전통 다구의 이름과 올바른 사용 순서를 분류별로 안내합니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="효원다회(曉原茶會)">
+<meta property="og:title" content="다구 사용법 — 효원다회">
+<meta property="og:description" content="개완·자사호·숙우 등 전통 다구의 이름과 올바른 사용 순서를 분류별로 안내합니다.">
+<meta property="og:image" content="assets/img/hero.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/common.css">
 <style>
   /* =========================================================
-     다구 사용법  v3
-     v3 변경점
-     ★ B-2 : .no span{font-size:.62rem;color:var(--sumi)} 가 번호(一.)와
-             영문(UTENSIL 01) 양쪽에 모두 걸려, 번호가 작은 회색으로
-             나왔습니다. 번호와 영문을 각각의 클래스로 분리합니다.
-     ★ C-4 : .anchor{scroll-margin-top} 가 .no 에 붙어 있었는데 실제
-             스크롤 타깃은 #w{i} 섹션이라 전혀 동작하지 않았습니다.
-             .step 으로 옮깁니다.
+     다구 사용법  v4
+     v4 변경점
+     ★ A-1 : 번호가 十(10)까지만 한자였고 11부터 아라비아 숫자로
+             떨어졌습니다. 百 단위까지 만들어 내는 식으로 바꿉니다.
+             (十一 · 二十 · 三十五 · 百 …)
+     ★ A-2 : 다구가 늘어나면서 목차 단추가 한눈에 안 들어왔습니다.
+             위에 '분류' 줄을 두어, 누르면 그 분류에 해당하는
+             단추만 또렷해지고 나머지는 흐려집니다. 검색도 함께.
+     ★ A-3 : 분류는 tea_ware.category 를 먼저 쓰고, 비어 있으면
+             다구 이름을 보고 자동으로 가릅니다. (DB 없이도 동작)
+     ★ 정리 : onerror 안에 HTML 을 문자열로 넣던 방식을 없앴습니다.
+             (받침 그림을 먼저 깔고 사진이 깨지면 사진만 치웁니다)
+     ★ 정리 : supabase-js 버전을 정확히 고정했습니다.
+
+     v3 에서 이어오는 것
+     · 번호(.n)와 영문(.en)을 분리해 번호가 작은 회색으로 나오던 것 수정
+     · scroll-margin-top 을 실제 타깃인 .step 으로 이동
      ========================================================= */
 
   .phead{background:var(--jade-d);padding:clamp(66px,7.5vw,124px) var(--pad) clamp(42px,4.6vw,74px);
@@ -30,6 +44,7 @@
   .phead h1{font-family:var(--serif);font-weight:400;color:var(--ivory);
     font-size:clamp(1.7rem,3.1vw,3rem);letter-spacing:.14em;line-height:1.45}
   .phead p{color:#b6c2b5;font-size:.92rem;line-height:2;margin-top:15px;max-width:var(--read)}
+  .phead p b{color:var(--gold);font-weight:400}
   .phead .vert{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);z-index:2;
     writing-mode:vertical-rl;text-orientation:upright;font-family:var(--serif);
     font-size:.88rem;letter-spacing:.42em;color:#8d9b8c;opacity:.7}
@@ -37,21 +52,65 @@
   .crumb a{color:var(--sumi);text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:3px}
   .crumb a:hover{color:var(--jade);border-color:var(--jade)}
 
-  /* ---------- 목차 ---------- */
-  .nav{display:flex;flex-wrap:wrap;gap:clamp(6px,.6vw,10px);
-    margin:clamp(20px,2.4vw,36px) var(--pad) 0}
-  .nav a{padding:11px 18px;font-size:.78rem;letter-spacing:.1em;color:var(--sumi);
+  /* =========================================================
+     목차 — ① 분류 줄  ② 검색 줄  ③ 다구 단추
+     ========================================================= */
+  .nav{display:flex;flex-direction:column;gap:clamp(10px,1.1vw,15px);
+    margin:clamp(20px,2.4vw,36px) 0 0}
+
+  /* ① 분류 */
+  .navcats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .navcats .lb{font-size:.62rem;letter-spacing:.22em;color:var(--sumi);
+    flex:0 0 auto;margin-right:8px}
+  .ncat{padding:8px 15px;border:1px solid var(--line);background:transparent;
+    border-radius:0;cursor:pointer;font-family:inherit;font-size:.75rem;
+    letter-spacing:.08em;color:var(--sumi);line-height:1.5;transition:all .2s}
+  .ncat:hover{border-color:var(--jade);color:var(--jade)}
+  .ncat.on{background:var(--jade);border-color:var(--jade);color:var(--ivory)}
+  .ncat i{font-style:normal;font-size:.66rem;opacity:.65;margin-left:6px}
+  .ncat.on i{color:rgba(233,228,214,.8);opacity:1}
+  .ncat:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+
+  /* ② 검색 */
+  .navq{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .navq input{flex:1;min-width:170px;max-width:290px;padding:9px 0;border:none;
+    border-bottom:1px solid var(--line-2);background:transparent;font-family:inherit;
+    font-size:.85rem;color:var(--ink);outline:none;letter-spacing:.04em}
+  .navq input:focus{border-color:var(--jade)}
+  .navq input::placeholder{color:#8b8878}
+  .navq .cnt{font-size:.7rem;letter-spacing:.14em;color:var(--sumi);white-space:nowrap}
+  .navq .reset{background:none;border:none;font-family:inherit;cursor:pointer;
+    font-size:.72rem;letter-spacing:.12em;color:var(--sumi);padding:0 0 3px;
+    border-bottom:1px solid var(--line-2);display:none}
+  .navq .reset.on{display:inline-block}
+  .navq .reset:hover{color:var(--jade);border-color:var(--jade)}
+
+  /* ③ 다구 단추 */
+  .navlinks{display:flex;flex-wrap:wrap;gap:clamp(6px,.6vw,10px)}
+  .navlinks a{padding:11px 18px;font-size:.78rem;letter-spacing:.1em;color:var(--sumi);
     text-decoration:none;border:1px solid var(--line);
     display:inline-flex;align-items:baseline;gap:8px;transition:all .2s}
-  .nav a em{font-style:normal;font-size:.62rem;letter-spacing:.16em;color:var(--sumi);opacity:.75}
-  .nav a:hover{background:var(--jade);color:var(--ivory);border-color:var(--jade)}
-  .nav a:hover em{color:var(--ivory);opacity:.85}
-  .nav a:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+  .navlinks a em{font-style:normal;font-size:.62rem;letter-spacing:.16em;
+    color:var(--sumi);opacity:.75}
+  .navlinks a:hover{background:var(--jade);color:var(--ivory);border-color:var(--jade)}
+  .navlinks a:hover em{color:var(--ivory);opacity:.85}
+  .navlinks a:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+
+  /* 분류·검색으로 좁혔을 때 — 해당하는 것만 또렷하게 */
+  .navlinks.dimmed a{opacity:.24}
+  .navlinks.dimmed a.hot{opacity:1}
+  body .navlinks a.hot{
+    background:var(--cream-2) !important;
+    border-color:var(--jade) !important;
+    color:var(--jade) !important;
+    box-shadow:inset 3px 0 0 var(--jade);
+  }
+  body .navlinks a.hot em{color:var(--jade) !important;opacity:.7}
+  .navnone{font-size:.8rem;color:var(--clay);letter-spacing:.04em;padding:4px 0}
 
   .body{padding:0 var(--pad) clamp(60px,6vw,100px)}
 
-  /* ★ C-4 : 스크롤 타깃인 .step 에 여백을 둡니다 (sticky 헤더 높이) */
-    /* ★ 한 단락 = [미디어 열] + [글 열] */
+  /* ★ 한 단락 = [미디어 열] + [글 열] · 스크롤 타깃인 .step 에 여백 */
   .step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     gap:clamp(24px,3vw,56px);align-items:start;
     padding:clamp(36px,4vw,68px) 0;border-bottom:1px solid var(--line);
@@ -62,25 +121,26 @@
 
   /* ★ 사진 + 영상을 같은 열에 세로로 쌓고 크기를 완전히 똑같이 */
   .media{display:flex;flex-direction:column;gap:clamp(14px,1.6vw,24px);min-width:0}
-  .pic{margin:0}
-  .pic img,
+
+  /* ★ 받침 그림(器)을 먼저 깔고 사진을 그 위에 덮습니다.
+     사진이 깨지면 사진만 치워도 칸이 무너지지 않습니다. */
+  .pic{margin:0;position:relative}
   .pic .ph,
   .vid .hw-embed,
-  .vid video{
-    width:100%;aspect-ratio:16/9;height:auto;max-height:none;
-    object-fit:cover;display:block;border-radius:0;
-  }
-  .pic img{filter:saturate(.82)}
+  .vid video{width:100%;aspect-ratio:16/9;height:auto;display:block;border-radius:0}
   .pic .ph{background:var(--cream-3);display:flex;align-items:center;justify-content:center;
     font-family:var(--serif);font-size:2.2rem;color:var(--sumi);letter-spacing:.12em}
+  .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    display:block;border-radius:0;filter:saturate(.82)}
+  .vid video{object-fit:cover}
 
-  /* ---------- 번호줄 ----------
-     ★ B-2 : 번호(.n)와 영문(.en)을 분리해 각각 스타일을 줍니다 */
+  /* ---------- 번호줄 ---------- */
   .no{padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--line);
-    display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
   .no .n{font-family:var(--serif);font-size:1.05rem;color:var(--jade);
     letter-spacing:.3em;font-weight:500}
   .no .en{font-size:.62rem;letter-spacing:.22em;color:var(--sumi);flex:none}
+  .no .en b{font-weight:400;color:var(--jade)}
 
   .txt h3{font-family:var(--serif);font-size:clamp(1.25rem,1.9vw,1.75rem);font-weight:500;
     color:var(--ink);letter-spacing:.08em;line-height:1.45;margin-bottom:6px}
@@ -100,12 +160,24 @@
   .steps li b{display:block;font-size:.93rem;font-weight:400;color:var(--ink);line-height:1.75}
   .steps li span.sd{display:block;font-size:.84rem;color:var(--sumi);line-height:1.8;margin-top:4px}
 
-    /* ---------- 사용법 영상 ---------- */
+  /* ---------- 사용법 영상 ---------- */
   .vid{margin:0}
   .vid h4{font-size:.64rem;letter-spacing:.26em;color:var(--sumi);margin-bottom:10px}
   .hw-embed{position:relative;width:100%;background:var(--jade-d);border:1px solid var(--line)}
   .hw-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
   .vid video{background:#000;border:1px solid var(--line)}
+
+  /* 맨 위로 */
+  .totop{position:fixed;right:clamp(14px,2.2vw,28px);bottom:clamp(14px,2.2vw,28px);z-index:300;
+    width:42px;height:42px;display:flex;align-items:center;justify-content:center;
+    background:var(--jade);color:var(--ivory);border:1px solid var(--jade);border-radius:0;
+    cursor:pointer;font-family:inherit;font-size:.9rem;line-height:1;
+    box-shadow:0 10px 26px rgba(22,37,30,.26);
+    visibility:hidden;opacity:0;transform:translateY(10px);
+    transition:opacity .25s,transform .25s,visibility .25s,background .22s}
+  .totop.show{visibility:visible;opacity:1;transform:translateY(0)}
+  .totop:hover{background:var(--jade-d);border-color:var(--jade-d)}
+  .totop:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
   .msg{color:var(--sumi);font-size:.86rem;padding-top:30px;line-height:1.9}
 
@@ -113,11 +185,16 @@
     .step,.step.rev{grid-template-columns:1fr;gap:20px;padding:30px 0}
     .step.rev .media{order:1}
     .step.rev .txt{order:2}
-    /* 1열이 되어도 두 미디어는 여전히 같은 폭·같은 16:9 */
   }
   @media(max-width:768px){
     .phead .vert{display:none}
     .step{scroll-margin-top:62px}
+    .navlinks a{padding:9px 13px;font-size:.74rem;gap:6px}
+    .ncat{padding:7px 12px;font-size:.71rem}
+    .navcats .lb{flex:1 1 100%;margin:0 0 2px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .totop,.navlinks a,.ncat{transition:none}
   }
 </style>
 </head>
@@ -130,21 +207,36 @@
     <div class="phead-in">
       <div class="sec-no">ARCHIVE 03 &nbsp;/&nbsp; TEA UTENSILS</div>
       <h1>어려워 보여도,<br>쉽게 다가갈 수 있습니다</h1>
-      <p>다양한 다구의 이름과 올바른 사용 순서, 관리 요령입니다.</p>
+      <p>다양한 다구의 이름과 올바른 사용 순서, 관리 요령입니다.<br>
+         위의 <b>분류</b>를 누르면 그에 해당하는 다구만 또렷하게 보입니다.</p>
     </div>
     <div class="vert">茶器</div>
   </section>
 
   <div class="crumb"><a href="dasho.html">茶書 허브로 돌아가기</a></div>
-  <nav class="nav" id="nav" aria-label="다구 목차"></nav>
+
+  <nav class="nav" id="nav" aria-label="다구 목차">
+    <div class="navcats" id="navcats" role="group" aria-label="다구 분류"></div>
+    <div class="navq">
+      <label class="sr-only" for="navqi">다구 이름 검색</label>
+      <input id="navqi" placeholder="다구 이름 검색" autocomplete="off">
+      <button type="button" class="reset" id="navreset">전체 보기로 되돌리기</button>
+      <span class="cnt" id="navn" aria-live="polite"></span>
+    </div>
+    <div class="navlinks" id="navlinks"></div>
+    <div class="navnone" id="navnone" hidden>조건에 맞는 다구가 없습니다.</div>
+  </nav>
+
   <div class="body" id="body">
     <p class="msg">불러오는 중…</p>
   </div>
 </main>
 
+<button type="button" class="totop" id="totop" aria-label="맨 위로">↑</button>
+
 <div id="hw-footer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/ui.js"></script>
@@ -152,14 +244,59 @@
 <script>
 const E = HW.esc;
 const A = HW.escAttr || HW.esc;
+const MSG = t => `<p class="msg">${E(t)}</p>`;
 
-const NUM  = ['一','二','三','四','五','六','七','八','九','十'];
-const kNum = i => NUM[i] || String(i + 1);
-const MSG  = t => `<p class="msg">${E(t)}</p>`;
+/* =========================================================
+   0. 한자 숫자
+   ★ v3 까지는 ['一'…'十'] 배열이라 11번째부터 11, 12 로 떨어졌습니다.
+     十一 · 二十 · 三十五 · 百 처럼 만들어 냅니다.
+     천 단위를 넘기면(그럴 일은 없겠지만) 그냥 숫자로 둡니다.
+   ========================================================= */
+const HAN = ['','一','二','三','四','五','六','七','八','九'];
+function kNum(n){
+  n = Number(n);
+  if(!Number.isFinite(n) || n < 1) return '';
+  if(n > 999) return String(n);
+  const h = Math.floor(n / 100), t = Math.floor((n % 100) / 10), u = n % 10;
+  let s = '';
+  if(h) s += (h > 1 ? HAN[h] : '') + '百';
+  if(t) s += (t > 1 ? HAN[t] : '') + '十';
+  if(u) s += HAN[u];
+  return s;
+}
+
+/* =========================================================
+   0-2. 분류
+   · tea_ware.category 에 적혀 있으면 그 값을 그대로 씁니다
+   · 비어 있으면 다구 이름을 보고 아래 규칙으로 가릅니다
+   · 위에서부터 먼저 걸리는 규칙이 이깁니다
+     (그래서 '말차용 차시' 가 '차시' 보다 먼저 잡힙니다)
+   ========================================================= */
+const CAT_RULES = [
+  ['말차 도구',      /차선|말차|다완|격불/],
+  ['우리는 그릇',    /개완|다관|자사호|급수|표일배/],
+  ['나누는 그릇',    /숙우|거름|여과|차해|공도배/],
+  ['마시는 잔',      /찻잔|차잔|품명배|문향배|시음잔|잔/],
+  ['잎 다루는 도구', /차칙|차시|차침|차협|차촬|차루|차하|집게/],
+  ['물 끓이기',      /주전자|탕관|탕병|철병|물솥|포트/],
+  ['차 보관',        /차호|차통|차창|차항/],
+  ['찻자리 받침',    /퇴수|차판|다포|차건|차포|차탁|차반|받침|행주/]
+];
+const CAT_ETC = '기타';
+
+function catOf(w){
+  const given = String(w.category || '').trim();
+  if(given) return given;
+  const hay = `${w.name || ''} ${w.subtitle || ''}`;
+  for(const [name, re] of CAT_RULES) if(re.test(hay)) return name;
+  return CAT_ETC;
+}
 
 /* =========================================================
    1. 불러오기
    ========================================================= */
+let ROWS = [], curCat = '전체', curQ = '';
+
 (async () => {
   const body = HW.qs('#body');
   let rows;
@@ -169,46 +306,168 @@ const MSG  = t => `<p class="msg">${E(t)}</p>`;
   }catch(err){
     console.error('[tea-ware]', err);
     body.innerHTML = MSG('다구 정보를 불러오지 못했습니다.');
+    HW.qs('#nav').hidden = true;
     return;
   }
 
   if(!rows.length){
     body.innerHTML = MSG('등록된 다구 정보가 없습니다.');
+    HW.qs('#nav').hidden = true;
     return;
   }
 
-  /* 목차 */
-  HW.qs('#nav').innerHTML = rows.map((w,i) =>
-    `<a href="#w${i}"><em>${String(i+1).padStart(2,'0')}</em>${E(w.name)}</a>`).join('');
+  /* 화면에서 쓸 값을 미리 붙여 둡니다 */
+  ROWS = rows.map((w, i) => Object.assign({}, w, { _i:i, _no:i + 1, _cat:catOf(w) }));
 
-  /* 본문 */
-  body.innerHTML = rows.map((w,i) => {
-    const pic = w.image_url
-      ? `<img src="${A(w.image_url)}" alt="${A(w.name)}" loading="lazy"
-             onerror="this.outerHTML='&lt;div class=\\'ph\\'&gt;器&lt;/div&gt;'">`
-      : `<div class="ph">器</div>`;
+  buildCats();
+  buildLinks();
+  drawBody();
+  markNav();
+})();
 
-    return `<section class="step ${i % 2 === 1 ? 'rev' : ''}" id="w${i}" aria-labelledby="wt${i}">
+/* =========================================================
+   2. 분류 줄
+   정의해 둔 순서 → 집행부가 직접 적은 분류 → 기타
+   ========================================================= */
+function catList(){
+  const live = new Map();
+  ROWS.forEach(w => live.set(w._cat, (live.get(w._cat) || 0) + 1));
+
+  const order = CAT_RULES.map(r => r[0]);
+  const known = order.filter(n => live.has(n));
+  const extra = [...live.keys()]
+    .filter(n => !order.includes(n) && n !== CAT_ETC)
+    .sort((a, b) => a.localeCompare(b, 'ko'));
+  const etc   = live.has(CAT_ETC) ? [CAT_ETC] : [];
+
+  return [...known, ...extra, ...etc].map(n => [n, live.get(n)]);
+}
+
+function buildCats(){
+  const list = catList();
+  /* 분류가 하나뿐이면 줄 자체를 숨깁니다 */
+  if(list.length < 2){ HW.qs('#navcats').hidden = true; return; }
+
+  const chip = (name, n, on) =>
+    `<button type="button" class="ncat ${on ? 'on' : ''}" data-cat="${A(name)}"
+             aria-pressed="${on ? 'true' : 'false'}">${E(name)}<i>${n}</i></button>`;
+
+  HW.qs('#navcats').innerHTML =
+    `<span class="lb">분류</span>` +
+    chip('전체', ROWS.length, true) +
+    list.map(([n, c]) => chip(n, c, false)).join('');
+}
+
+HW.qs('#navcats').addEventListener('click', e => {
+  const b = e.target.closest('.ncat'); if(!b) return;
+  /* 켜져 있는 분류를 다시 누르면 전체로 돌아옵니다 */
+  curCat = (b.dataset.cat === curCat) ? '전체' : b.dataset.cat;
+  HW.qsa('.ncat', HW.qs('#navcats')).forEach(x => {
+    const on = x.dataset.cat === curCat;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  markNav();
+});
+
+/* =========================================================
+   3. 다구 단추
+   ========================================================= */
+function buildLinks(){
+  HW.qs('#navlinks').innerHTML = ROWS.map(w =>
+    `<a href="#w${w._i}" data-i="${w._i}"
+        title="${A(w._cat)}"><em>${String(w._no).padStart(2,'0')}</em>${E(w.name)}</a>`
+  ).join('');
+}
+
+/* 검색 — 입력할 때마다 전부 다시 칠하지 않도록 잠깐 기다립니다 */
+let qTimer = null;
+HW.qs('#navqi').addEventListener('input', e => {
+  clearTimeout(qTimer);
+  const v = e.target.value.trim().toLowerCase();
+  qTimer = setTimeout(() => { curQ = v; markNav(); }, 160);
+});
+
+HW.qs('#navreset').addEventListener('click', () => {
+  curCat = '전체'; curQ = '';
+  HW.qs('#navqi').value = '';
+  HW.qsa('.ncat', HW.qs('#navcats')).forEach(x => {
+    const on = x.dataset.cat === '전체';
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  markNav();
+  HW.qs('#navqi').focus();
+});
+
+/* =========================================================
+   4. 강조 칠하기
+   목록을 지우지 않고 '해당하는 것만 또렷하게' 둡니다.
+   흐려진 단추도 그대로 누를 수 있습니다.
+   ========================================================= */
+function hit(w){
+  if(curCat !== '전체' && w._cat !== curCat) return false;
+  if(curQ){
+    const hay = `${w.name || ''} ${w.subtitle || ''} ${w._cat}`.toLowerCase();
+    if(!hay.includes(curQ)) return false;
+  }
+  return true;
+}
+
+function markNav(){
+  const narrowed = (curCat !== '전체') || !!curQ;
+  const links = HW.qs('#navlinks');
+  let n = 0;
+
+  HW.qsa('a[data-i]', links).forEach(a => {
+    const w = ROWS[Number(a.dataset.i)];
+    const on = !!w && hit(w);
+    if(on) n++;
+    a.classList.toggle('hot', narrowed && on);
+  });
+
+  links.classList.toggle('dimmed', narrowed);
+  HW.qs('#navnone').hidden = !(narrowed && n === 0);
+  HW.qs('#navreset').classList.toggle('on', narrowed);
+  HW.qs('#navn').textContent = narrowed
+    ? `${ROWS.length}점 중 ${n}점`
+    : `모두 ${ROWS.length}점`;
+}
+
+/* =========================================================
+   5. 본문
+   ========================================================= */
+function drawBody(){
+  HW.qs('#body').innerHTML = ROWS.map(w => `
+    <section class="step ${w._i % 2 === 1 ? 'rev' : ''}" id="w${w._i}" aria-labelledby="wt${w._i}">
       <div class="media">
-        <div class="pic">${pic}</div>
+        <div class="pic">
+          <div class="ph" aria-hidden="true">器</div>
+          ${w.image_url
+            ? `<img src="${A(w.image_url)}" alt="${A(w.name)}" loading="lazy" data-fb>` : ''}
+        </div>
         ${videoHtml(w.video_url, w.name)}
       </div>
       <div class="txt">
         <div class="no">
-          <span class="n">${kNum(i)}.</span>
-          <span class="en">UTENSIL ${String(i+1).padStart(2,'0')}</span>
+          <span class="n">${kNum(w._no)}.</span>
+          <span class="en"><b>${E(w._cat)}</b> &nbsp;·&nbsp; UTENSIL ${String(w._no).padStart(2,'0')}</span>
         </div>
-        <h3 id="wt${i}">${E(w.name)}</h3>
+        <h3 id="wt${w._i}">${E(w.name)}</h3>
         ${w.subtitle ? `<div class="sub">${E(w.subtitle)}</div>` : ''}
         <p>${HW.nl2br(w.description || '')}</p>
         ${stepsHtml(w.usage_steps)}
       </div>
-    </section>`;
-  }).join('');
-})();
+    </section>`).join('');
+
+  /* ★ 사진이 깨지면 사진만 치웁니다 — 아래 깔린 器 그림이 드러납니다.
+     (onerror 안에 HTML 문자열을 넣던 방식을 없앴습니다) */
+  HW.qsa('#body img[data-fb]').forEach(img =>
+    img.addEventListener('error', () => img.remove(), { once:true }));
+}
 
 /* =========================================================
-   2. 사용 순서
+   6. 사용 순서
    usage_steps 가 jsonb 가 아니라 text 로 들어와도 동작합니다.
    ========================================================= */
 function parseSteps(v){
@@ -222,7 +481,7 @@ function parseSteps(v){
     return s.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
       const i = l.indexOf('|');
       return i < 0 ? { title:l, desc:'' }
-                   : { title:l.slice(0,i).trim(), desc:l.slice(i+1).trim() };
+                   : { title:l.slice(0, i).trim(), desc:l.slice(i + 1).trim() };
     });
   }
   return [];
@@ -232,11 +491,11 @@ function stepsHtml(raw){
   const v = parseSteps(raw);
   if(!v.length) return '';
 
-  const li = v.map((s,i) => {
+  const li = v.map((s, i) => {
     const t = (typeof s === 'string') ? s : ((s && (s.title || s.name || s.step)) || '');
     const d = (typeof s === 'string') ? '' : ((s && (s.desc || s.text || s.description)) || '');
     if(!t && !d) return '';
-    return `<li><span class="sn">${kNum(i)}</span>
+    return `<li><span class="sn">${kNum(i + 1)}</span>
       <div><b>${E(t || d)}</b>${(t && d) ? `<span class="sd">${E(d)}</span>` : ''}</div></li>`;
   }).filter(Boolean).join('');
 
@@ -246,7 +505,7 @@ function stepsHtml(raw){
 }
 
 /* =========================================================
-   3. 사용법 영상
+   7. 사용법 영상
    ========================================================= */
 function videoHtml(url, name){
   if(!url) return '';
@@ -258,6 +517,21 @@ function videoHtml(url, name){
     ${HW.embed(u, '', '', name + ' 사용법')}
   </div>`;
 }
+
+/* =========================================================
+   8. 맨 위로 — 목록이 길어져 목차까지 되돌아가기가 멀어졌습니다
+   ========================================================= */
+const TOP = HW.qs('#totop');
+function syncTop(){ TOP.classList.toggle('show', window.scrollY > 600); }
+TOP.addEventListener('click', () => {
+  window.scrollTo({ top:0, behavior:'smooth' });
+  setTimeout(() => {
+    const q = HW.qs('#navqi');
+    if(q) q.focus({ preventScroll:true });
+  }, 400);
+});
+window.addEventListener('scroll', syncTop, { passive:true });
+syncTop();
 </script>
 </body>
 </html>
